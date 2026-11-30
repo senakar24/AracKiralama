@@ -1,0 +1,66 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: CarModel *@
+@model CarModel
+@* C# kod bloğu başlıyor *@
+@{
+    Layout = "_LayoutSite";                                 // Bu sayfa vitrin çerçevesi (_LayoutSite) içinde açılsın
+    ViewData["Title"] = Model.BrandName + " " + Model.Model;  // Sekme başlığı: Marka + Model
+    var benzerler = ViewBag.Similar as List<CarModel> ?? new List<CarModel>();  // ViewBag'deki benzer araçlar listesini al. Yoksa boş liste
+}
+
+<div class="container mt-4">                                @* Sayfa içeriğini ortalayan kapsayıcı *@
+    <a asp-action="Index" class="small">&larr; Tüm araçlara dön</a>  @* "&larr; Tüm araçlara dön" linki: /Home/Index adresine gider *@
+
+    <div class="row mt-3">                                  @* Satır (Bootstrap ızgara sistemi) *@
+        <div class="col-lg-7 mb-4">                         @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+            <img src="~/carPhotos/@Model.PhotoUrl" class="img-fluid rounded shadow detay-foto" alt="@Model.BrandName @Model.Model" />  @* Fotoğraf. Dosya adı veritabanındaki PhotoUrl alanından gelir *@
+        </div>
+
+        <div class="col-lg-5 mb-4">                         @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+            <span class="badge badge-dark">@Model.CategoryName</span>  @* Kategori rozeti *@
+            <h2 class="font-weight-bold text-gray-900 mt-2">@Model.BrandName @Model.Model</h2>  @* Başlık yazısı: Model.BrandName Model.Model *@
+            <p class="text-gray-600">@Model.Description</p>  @* Aracın açıklaması *@
+
+            <table class="table table-sm">                  @* Tablo *@
+                <tr><th><i class="fas fa-calendar"></i> Model Yılı</th><td>@Model.Year</td></tr>  @* Model yılı satırı *@
+                <tr><th><i class="fas fa-gas-pump"></i> Yakıt</th><td>@Model.FuelType</td></tr>  @* Yakıt satırı *@
+                <tr><th><i class="fas fa-cogs"></i> Vites</th><td>@Model.Transmission</td></tr>  @* Vites satırı *@
+                <tr><th><i class="fas fa-user-friends"></i> Koltuk</th><td>@Model.Seats kişi</td></tr>  @* Koltuk satırı *@
+            </table>
+
+            <div class="card bg-light border-0 mb-3">       @* Kart kutusu (gölgeli çerçeve) *@
+                <div class="card-body">                     @* Kartın içerik kısmı *@
+                    <span class="fiyat-buyuk text-gray-900">@Model.DailyPrice.ToString("N0") ₺</span>  @* Büyük fiyat yazısı *@
+                    <span class="text-gray-500">/ gün</span>  @* / gün yazısı *@
+                    <p class="small text-gray-600 mb-0">Fiyata sigorta ve KDV dahildir. Ücretsiz iptal.</p>  @* Bilgi yazısı *@
+                </div>
+            </div>
+
+            <a asp-controller="Rental" asp-action="Add" asp-route-carId="@Model.Id" class="btn btn-primary btn-lg btn-block">  @* Hemen Kirala butonu: /Rental/Add?carId=... adresine gider, araç seçili gelir *@
+                <i class="fas fa-key"></i> Hemen Kirala     @* Anahtar simgesi ve buton yazısı *@
+            </a>
+            <p class="small text-gray-500 mt-2">Kiralama için üye girişi gereklidir. Müsaitlik, tarih seçtiğinizde anında kontrol edilir.</p>  @* Bilgi yazısı *@
+        </div>
+    </div>
+
+    @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): benzerler.Count > 0 *@
+    @if (benzerler.Count > 0)
+    {
+        <h5 class="mt-3 mb-3 text-gray-800">Benzer Araçlar</h5>  @* Başlık yazısı: Benzer Araçlar *@
+        <div class="row">                                   @* Satır (Bootstrap ızgara sistemi) *@
+            @* benzerler listesindeki HER eleman için aşağıdaki bloğu tekrarla (car = o anki eleman) *@
+            @foreach (var car in benzerler)
+            {
+                <div class="col-md-4 mb-3">                 @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+                    <div class="card arac-karti h-100 shadow-sm">  @* Kart kutusu (gölgeli çerçeve) *@
+                        <img src="~/carPhotos/@car.PhotoUrl" class="card-img-top" />  @* Fotoğraf. Dosya adı veritabanındaki PhotoUrl alanından gelir *@
+                        <div class="card-body">             @* Kartın içerik kısmı *@
+                            <h6 class="font-weight-bold text-gray-900">@car.BrandName @car.Model</h6>  @* Başlık yazısı: car.BrandName car.Model *@
+                            <span class="font-weight-bold">@car.DailyPrice.ToString("N0") ₺</span> <small>/ gün</small>  @* Benzer aracın günlük fiyatı *@
+                            <a asp-action="CarDetail" asp-route-id="@car.Id" class="stretched-link"></a>  @* Link: /Home/CarDetail adresine gider (id=car.Id de eklenir) *@
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

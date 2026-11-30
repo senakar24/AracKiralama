@@ -1,0 +1,59 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: List<RentalModel> *@
+@model List<RentalModel>
+@* Üyenin kiralamaları. Ana sayfada (Home/Index) partial olarak gösterilir. *@
+
+<div id="kiralamalarim" class="card shadow-sm border-0 mt-4">  @* Kiralamalarım bölümü. id sayesinde /#kiralamalarim adresi buraya kaydırır *@
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">  @* Kartın başlık kısmı *@
+        <h5 class="m-0 font-weight-bold text-gray-900"><i class="fas fa-file-contract text-primary"></i> Kiralamalarım</h5>  @* Başlık yazısı: Kiralamalarım *@
+        <span class="small text-gray-500">@Model.Count kayıt</span>  @* Kayıt sayısı *@
+    </div>
+    <div class="card-body">                                 @* Kartın içerik kısmı *@
+        @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): Model.Count == 0 *@
+        @if (Model.Count == 0)
+        {
+            <p class="text-gray-600 mb-0">Henüz bir kiralamanız yok. Aşağıdaki araçlardan birini seçip <b>Hemen Kirala</b> butonuna basabilirsiniz.</p>  @* Hiç kiralama yoksa gösterilen yazı *@
+        }
+        else
+        {
+            <div class="table-responsive">                  @* Tablo dar ekranda kaydırılabilsin *@
+                <table class="table table-hover mb-0">      @* Tablo *@
+                    <thead>                                 @* Tablonun başlık satırı *@
+                        <tr>                                @* Yeni bir tablo satırı *@
+                            <th>Araç</th>                   @* Tablo sütun başlığı: Araç *@
+                            <th>Şube (Alış → İade)</th>     @* Tablo sütun başlığı: Şube (Alış → İade) *@
+                            <th>Alış</th>                   @* Tablo sütun başlığı: Alış *@
+                            <th>İade</th>                   @* Tablo sütun başlığı: İade *@
+                            <th>Tutar</th>                  @* Tablo sütun başlığı: Tutar *@
+                            <th>Durum</th>                  @* Tablo sütun başlığı: Durum *@
+                            <th></th>                       @* Tablo sütun başlığı *@
+                        </tr>
+                    </thead>
+                    <tbody>                                 @* Tablonun veri satırları *@
+                        @* Model listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+                        @foreach (var item in Model)
+                        {
+                            <tr>                            @* Yeni bir tablo satırı *@
+                                <td>@item.CarName<br /><small class="text-gray-500">@item.Plate</small></td>  @* Araç adı ve altında plaka *@
+                                <td class="small">@item.PickupLocationName → @item.ReturnLocationName</td>  @* Alış → iade şubesi *@
+                                <td>@item.StartDate.ToString("dd.MM.yyyy")</td>  @* Kaydın alış tarihi değerini biçimlendirerek yaz (dd.MM.yyyy) *@
+                                <td>@item.EndDate.ToString("dd.MM.yyyy")</td>  @* Kaydın iade tarihi değerini biçimlendirerek yaz (dd.MM.yyyy) *@
+                                <td>@item.TotalPrice.ToString("N0") ₺</td>  @* Kaydın toplam ücret değerini biçimlendirerek yaz (N0) *@
+                                <td><partial name="_StatusBadge" model="@(item.Status ?? "")" /></td>  @* Durumu renkli rozet olarak göster (_StatusBadge parça sayfası) *@
+                                <td>                        @* Tablo hücresi *@
+                                    @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): item.Status == "Beklemede" *@
+                                    @if (item.Status == "Beklemede")
+                                    {
+                                        <form asp-controller="Rental" asp-action="Cancel" method="post">  @* Form: "Kaydet"e basılınca [HttpPost] Cancel metoduna gönderilir *@
+                                            <input type="hidden" name="id" value="@item.Id" />  @* Gizli kutu: hangi kiralamanın durumu değişecek (id) *@
+                                            <button class="btn btn-outline-secondary btn-sm">Talebi İptal Et</button>  @* Talebi iptal et butonu (formu gönderir) *@
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

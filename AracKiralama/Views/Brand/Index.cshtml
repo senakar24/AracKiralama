@@ -1,0 +1,53 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: List<BrandModel> *@
+@model List<BrandModel>
+@* C# kod bloğu başlıyor *@
+@{
+    ViewData["Title"] = "Markalar";                         // Sayfa başlığı: "Markalar" (Layout'ta tarayıcı sekmesine yazılır)
+}
+
+<div class="card shadow mb-4">                              @* Kart kutusu (gölgeli çerçeve) *@
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">  @* Kartın başlık kısmı *@
+        <h5 class="m-0 font-weight-bold text-primary">Markalar</h5>  @* Başlık yazısı: Markalar *@
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Marka Ekle</a>  @* "Marka Ekle" linki: /Brand/Add adresine gider *@
+    </div>
+    <div class="card-body">                                 @* Kartın içerik kısmı *@
+        <table class="table table-hover datatable">         @* Tablo. datatable sınıfı varsa arama, sıralama, sayfalama otomatik eklenir *@
+            <thead>                                         @* Tablonun başlık satırı *@
+                <tr>                                        @* Yeni bir tablo satırı *@
+                    <th>Id</th>                             @* Tablo sütun başlığı: Id *@
+                    <th>Marka Adı</th>                      @* Tablo sütun başlığı: Marka Adı *@
+                    <th>Araç Sayısı</th>                    @* Tablo sütun başlığı: Araç Sayısı *@
+                    <th>Durumu</th>                         @* Tablo sütun başlığı: Durumu *@
+                    <th>İşlemler</th>                       @* Tablo sütun başlığı: İşlemler *@
+                </tr>
+            </thead>
+            <tbody>                                         @* Tablonun veri satırları *@
+                @* Model listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+                @foreach (var item in Model)
+                {
+                    <tr>                                    @* Yeni bir tablo satırı *@
+                        <td>@item.Id</td>                   @* Bu satırdaki kaydın Id değerini yaz *@
+                        <td>@item.Name</td>                 @* Bu satırdaki kaydın ad değerini yaz *@
+                        <td>@item.CarCount</td>             @* Bu satırdaki kaydın araç sayısı değerini yaz *@
+                        <td>                                @* Tablo hücresi *@
+                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): item.IsActive *@
+                            @if (item.IsActive)
+                            {
+                                <span class="badge badge-success">Aktif</span>  @* Yeşil Aktif rozeti *@
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger">Pasif</span>  @* Kırmızı Pasif rozeti *@
+                            }
+                        </td>
+                        <td>                                @* Tablo hücresi *@
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Update" asp-route-id="@item.Id">Düzenle</a>  @* "Düzenle" linki: /Brand/Update adresine gider (id=item.Id de eklenir) *@
+                            <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@item.Id">Sil</a>  @* "Sil" linki: /Brand/Delete adresine gider (id=item.Id de eklenir) *@
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">Toplam Marka Sayısı : @Model.Count</div>  @* Listede kaç kayıt olduğunu yaz (Model.Count) *@
+</div>

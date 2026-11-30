@@ -1,0 +1,22 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: BrandModel *@
+@model BrandModel
+@* C# kod bloğu başlıyor *@
+@{
+    ViewData["Title"] = "Marka Sil";                        // Sayfa başlığı: "Marka Sil" (Layout'ta tarayıcı sekmesine yazılır)
+}
+
+<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
+    <div class="col-md-5">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card shadow">                           @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-header"><h5 class="m-0 font-weight-bold text-danger">Marka Sil</h5></div>  @* Kart başlığı: Marka Sil (kırmızı) *@
+            <div class="card-body">                         @* Kartın içerik kısmı *@
+                <div class="alert alert-danger"><b>@Model.Name</b> adlı marka silinecektir. Onaylıyor musunuz?</div>  @* Silinecek markanın adını göster ve onay iste *@
+                <form asp-action="Delete" method="post">    @* Form: "Kaydet"e basılınca [HttpPost] Delete metoduna gönderilir *@
+                    <input type="hidden" asp-for="Id" />    @* Gizli kutu: kaydın Id'si forma gömülür, hangi kayıt olduğu bilinsin diye *@
+                    <input type="submit" class="btn btn-danger" value="Sil" />  @* Formu gönderen buton *@
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>  @* "Vazgeç" linki: /Brand/Index adresine gider *@
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

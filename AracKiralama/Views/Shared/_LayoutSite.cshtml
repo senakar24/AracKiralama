@@ -1,0 +1,76 @@
+<!DOCTYPE html>                                             @* Bu bir HTML5 sayfasıdır *@
+<html lang="tr">                                            @* HTML sayfasının başlangıcı, dil Türkçe *@
+<head>                                                      @* Sayfanın görünmeyen ayarları (başlık, CSS) burada *@
+    <meta charset="utf-8">                                  @* Türkçe karakterler düzgün görünsün (UTF-8) *@
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">  @* Telefonda da düzgün görünsün (mobil uyum) *@
+    <title>@(ViewData["Title"] ?? "DriveGo") - DriveGo</title>  @* Tarayıcı sekmesinde yazan başlık *@
+    <link rel="icon" type="image/png" href="~/img/favicon.png">  @* Tarayıcı sekmesindeki küçük logo *@
+
+    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">  @* Stil (CSS) dosyasını yükle: all.min.css *@
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">  @* Stil (CSS) dosyasını yükle: css *@
+    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">  @* Stil (CSS) dosyasını yükle: sb-admin-2.min.css *@
+    <link href="~/css/site.css" rel="stylesheet">           @* Stil (CSS) dosyasını yükle: site.css *@
+</head>
+<body class="site-body">                                    @* Sayfanın görünen kısmı burada başlar *@
+
+    <!-- ============ Üst menü (genel arayüz) ============ -->
+    <nav class="navbar navbar-expand-lg navbar-dark site-navbar sticky-top">  @* Üst menü çubuğu *@
+        <div class="container">                             @* Sayfa içeriğini ortalayan kapsayıcı *@
+            <a class="navbar-brand font-weight-bold" asp-controller="Home" asp-action="Index">  @* Logo linki: vitrine gider *@
+                <img src="~/img/logo-icon.png" alt="DriveGo" class="logo-ikon mr-1" /> <span class="marka-yazi">Drive<span class="marka-go">Go</span></span>  @* DriveGo logosu *@
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#anaMenu">  @* Telefonda menüyü açan buton *@
+                <span class="navbar-toggler-icon"></span>   @* Menü simgesi *@
+            </button>
+
+            <div class="collapse navbar-collapse" id="anaMenu">  @* Telefonda açılıp kapanan menü *@
+                <ul class="navbar-nav mr-auto">             @* Sol menü listesi *@
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Araçlar</a></li>  @* Araçlar linki *@
+                    <li class="nav-item"><a class="nav-link" href="/#subeler">Şubelerimiz</a></li>  @* Şubelerimiz linki (sayfadaki şubeler bölümüne) *@
+                </ul>
+
+                <ul class="navbar-nav">                     @* Sağ menü listesi *@
+                    @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): User.Identity != null && User.Identity.IsAuthenticated *@
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): User.IsInRole("Admin") || User.IsInRole("Calisan") *@
+                        if (User.IsInRole("Admin") || User.IsInRole("Calisan"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index"><i class="fas fa-tachometer-alt"></i> Yönetim Paneli</a></li>  @* Yönetim Paneli linki *@
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" href="/#kiralamalarim"><i class="fas fa-file-contract"></i> Kiralamalarım</a></li>  @* Kiralamalarım linki *@
+                        }
+                        <li class="nav-item"><span class="nav-link text-white-50">@User.Identity.Name</span></li>  @* Giriş yapanın adı *@
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Logout"><i class="fas fa-sign-out-alt"></i> Çıkış</a></li>  @* Çıkış linki *@
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Login"><i class="fas fa-sign-in-alt"></i> Giriş Yap</a></li>  @* Giriş Yap linki *@
+                        <li class="nav-item"><a class="btn btn-primary btn-sm ml-lg-2 mt-1" asp-controller="Home" asp-action="Register">Üye Ol</a></li>  @* Üye Ol butonu *@
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    @* AÇILAN SAYFANIN İÇERİĞİ BURAYA GELİR *@
+    @RenderBody()
+
+    <!-- ============ Alt bilgi ============ -->
+    <footer class="site-footer py-4 mt-5">                  @* Alt bilgi *@
+        <div class="container d-flex flex-wrap justify-content-between">  @* Sayfa içeriğini ortalayan kapsayıcı *@
+            <span><img src="~/img/logo-icon.png" alt="DriveGo" class="logo-ikon-kucuk mr-1" /> DriveGo Araç Kiralama &copy; @DateTime.Now.Year</span>  @* Logo ve telif yazısı *@
+            <span class="small">Güvenli ödeme · Ücretsiz iptal · 7/24 yol yardımı</span>  @* Tanıtım yazısı *@
+        </div>
+    </footer>
+
+    <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>  @* JavaScript dosyasını yükle: jquery.min.js *@
+    <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>  @* JavaScript dosyasını yükle: bootstrap.bundle.min.js *@
+    @* Sayfaların section Scripts içine yazdığı JavaScript buraya eklenir *@
+    @await RenderSectionAsync("Scripts", required: false)
+    @* Controller'da _notyf ile oluşturulan bildirimleri burada göster *@
+    @await Component.InvokeAsync("Notyf")
+</body>
+</html>

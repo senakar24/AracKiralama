@@ -1,0 +1,28 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: EmployeeModel *@
+@model EmployeeModel
+@* C# kod bloğu başlıyor *@
+@{
+    ViewData["Title"] = "Çalışan Düzenle";                  // Sayfa başlığı: "Çalışan Düzenle" (Layout'ta tarayıcı sekmesine yazılır)
+}
+
+<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
+    <div class="col-lg-8">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card shadow">                           @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-header"><h5 class="m-0 font-weight-bold text-primary">Çalışan Düzenle</h5></div>  @* Kart başlığı: Çalışan Düzenle *@
+            <div class="card-body">                         @* Kartın içerik kısmı *@
+                <form asp-action="Update" method="post">    @* Form: "Kaydet"e basılınca [HttpPost] Update metoduna gönderilir *@
+                    <input type="hidden" asp-for="Id" />    @* Gizli kutu: kaydın Id'si forma gömülür, hangi kayıt olduğu bilinsin diye *@
+                    <partial name="_EmployeeForm" model="Model" />  @* _EmployeeForm parça sayfasını (partial view) buraya ekle *@
+
+                    <input type="submit" class="btn btn-primary" value="Kaydet" />  @* Formu gönderen buton *@
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>  @* "Vazgeç" linki: /Employee/Index adresine gider *@
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Bu sayfaya özel JavaScript. Layout'taki RenderSectionAsync("Scripts") yerine yerleşir *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />            @* Doğrulamayı tarayıcıda da yap: boş alan varsa sunucuya gitmeden uyarı çıkar *@
+}

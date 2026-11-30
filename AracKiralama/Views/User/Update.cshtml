@@ -1,0 +1,66 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: UserModel *@
+@model UserModel
+@* C# kod bloğu başlıyor *@
+@{
+    ViewData["Title"] = "Kullanıcı Düzenle";                // Sayfa başlığı: "Kullanıcı Düzenle" (Layout'ta tarayıcı sekmesine yazılır)
+}
+
+<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
+    <div class="col-md-6">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card shadow">                           @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-header"><h5 class="m-0 font-weight-bold text-primary">Kullanıcı Düzenle</h5></div>  @* Kart başlığı: Kullanıcı Düzenle *@
+            <div class="card-body">                         @* Kartın içerik kısmı *@
+                <form asp-action="Update" method="post">    @* Form: "Kaydet"e basılınca [HttpPost] Update metoduna gönderilir *@
+                    <input type="hidden" asp-for="Id" />    @* Gizli kutu: kaydın Id'si forma gömülür, hangi kayıt olduğu bilinsin diye *@
+                    <div class="mb-3">                      @* Alt boşluklu bir form grubu *@
+                        <label asp-for="UserName"></label>  @* kullanıcı adı etiketi ([Display] yazısı buraya gelir) *@
+                        <input asp-for="UserName" class="form-control" readonly />  @* kullanıcı adı kutusu. Yazılan değer model.UserName alanına dolar *@
+                    </div>
+                    <div class="mb-3">                      @* Alt boşluklu bir form grubu *@
+                        <label asp-for="FullName"></label>  @* ad soyad etiketi ([Display] yazısı buraya gelir) *@
+                        <input asp-for="FullName" class="form-control" />  @* ad soyad kutusu. Yazılan değer model.FullName alanına dolar *@
+                        <span asp-validation-for="FullName" class="text-danger"></span>  @* ad soyad hatalıysa kırmızı hata mesajı burada çıkar *@
+                    </div>
+                    <div class="mb-3">                      @* Alt boşluklu bir form grubu *@
+                        <label asp-for="Email"></label>     @* e-posta etiketi ([Display] yazısı buraya gelir) *@
+                        <input asp-for="Email" class="form-control" />  @* e-posta kutusu. Yazılan değer model.Email alanına dolar *@
+                        <span asp-validation-for="Email" class="text-danger"></span>  @* e-posta hatalıysa kırmızı hata mesajı burada çıkar *@
+                    </div>
+                    <div class="mb-3">                      @* Alt boşluklu bir form grubu *@
+                        <label asp-for="Phone"></label>     @* telefon etiketi ([Display] yazısı buraya gelir) *@
+                        <input asp-for="Phone" class="form-control" />  @* telefon kutusu. Yazılan değer model.Phone alanına dolar *@
+                    </div>
+                    <div class="form-row">                  @* Yan yana form kutuları için satır *@
+                        <div class="col-md-6 mb-3">         @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+                            <label asp-for="TcNo"></label>  @* TC No etiketi ([Display] yazısı buraya gelir) *@
+                            <input asp-for="TcNo" class="form-control" maxlength="11" />  @* TC No kutusu. Yazılan değer model.TcNo alanına dolar *@
+                        </div>
+                        <div class="col-md-6 mb-3">         @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+                            <label asp-for="LicenseNo"></label>  @* ehliyet no etiketi ([Display] yazısı buraya gelir) *@
+                            <input asp-for="LicenseNo" class="form-control" />  @* ehliyet no kutusu. Yazılan değer model.LicenseNo alanına dolar *@
+                        </div>
+                    </div>
+                    <div class="mb-3">                      @* Alt boşluklu bir form grubu *@
+                        <label asp-for="Role"></label>      @* rol etiketi ([Display] yazısı buraya gelir) *@
+                        <select asp-for="Role" class="form-control">  @* Rol açılır listesi *@
+                            <option value="Uye">Normal Üye</option>  @* Seçenek: müşteri *@
+                            <option value="Admin">Yönetici</option>  @* Seçenek: yönetici *@
+                        </select>
+                    </div>
+                    <div class="mb-3">                      @* Alt boşluklu bir form grubu *@
+                        <input class="form-check-inline" asp-for="IsActive" />  @* Onay kutusu (bool olduğu için otomatik checkbox). İşaretliyse IsActive = true *@
+                        <label asp-for="IsActive"></label>  @* aktif etiketi ([Display] yazısı buraya gelir) *@
+                        <small class="text-gray-500 d-block">Pasif kullanıcılar oturum açamaz.</small>  @* Bilgi yazısı *@
+                    </div>
+                    <input type="submit" value="Kaydet" class="btn btn-primary" />  @* Formu gönderen buton *@
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>  @* "Vazgeç" linki: /User/Index adresine gider *@
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Bu sayfaya özel JavaScript. Layout'taki RenderSectionAsync("Scripts") yerine yerleşir *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />            @* Doğrulamayı tarayıcıda da yap: boş alan varsa sunucuya gitmeden uyarı çıkar *@
+}

@@ -1,0 +1,164 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: DashboardModel *@
+@model DashboardModel
+@* C# kod bloğu başlıyor *@
+@{
+    ViewData["Title"] = "Gösterge Paneli";                  // Sayfa başlığı: "Gösterge Paneli" (Layout'ta tarayıcı sekmesine yazılır)
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">  @* Başlık ve buton satırı *@
+    <h1 class="h3 mb-0 text-gray-800">Gösterge Paneli</h1>  @* Başlık yazısı: Gösterge Paneli *@
+    <a asp-controller="Rental" asp-action="Add" class="btn btn-sm btn-primary shadow-sm">  @* Yeni Kiralama butonu: /Rental/Add adresine gider *@
+        <i class="fas fa-plus fa-sm text-white-50"></i> Yeni Kiralama  @* Artı simgesi ve buton yazısı *@
+    </a>
+</div>
+
+<!-- ============ İstatistik kartları ============ -->
+<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
+    <div class="col-xl-3 col-md-6 mb-4">                    @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card border-left-primary shadow h-100 py-2">  @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-body">                         @* Kartın içerik kısmı *@
+                <div class="row no-gutters align-items-center">  @* Satır (Bootstrap ızgara sistemi) *@
+                    <div class="col mr-2">                  @* Kartın yazı sütunu *@
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Toplam Aktif Araç</div>  @* Kart başlığı: Toplam Aktif Araç *@
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalCars</div>  @* Controller'dan gelen toplam araç sayısını yaz *@
+                    </div>
+                    <div class="col-auto"><i class="fas fa-car fa-2x text-gray-300"></i></div>  @* Sağdaki araba simgesi *@
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">                    @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card border-left-success shadow h-100 py-2">  @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-body">                         @* Kartın içerik kısmı *@
+                <div class="row no-gutters align-items-center">  @* Satır (Bootstrap ızgara sistemi) *@
+                    <div class="col mr-2">                  @* Kartın yazı sütunu *@
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Şu An Müsait</div>  @* Kart başlığı: Şu An Müsait *@
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.AvailableCars</div>  @* Müsait araç sayısını yaz *@
+                    </div>
+                    <div class="col-auto"><i class="fas fa-check-circle fa-2x text-gray-300"></i></div>  @* Onay simgesi *@
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">                    @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card border-left-warning shadow h-100 py-2">  @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-body">                         @* Kartın içerik kısmı *@
+                <div class="row no-gutters align-items-center">  @* Satır (Bootstrap ızgara sistemi) *@
+                    <div class="col mr-2">                  @* Kartın yazı sütunu *@
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Onay Bekleyen Talep</div>  @* Kart başlığı: Onay Bekleyen Talep *@
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">  @* Bekleyen talep sayısının yazılacağı yer *@
+                            <a asp-controller="Rental" asp-action="Index" asp-route-status="Beklemede" class="text-gray-800">@Model.PendingRentals</a>  @* "Model.PendingRentals" linki: /Rental/Index adresine gider (status=Beklemede de eklenir) *@
+                        </div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-hourglass-half fa-2x text-gray-300"></i></div>  @* Kum saati simgesi *@
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">                    @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card border-left-info shadow h-100 py-2">  @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-body">                         @* Kartın içerik kısmı *@
+                <div class="row no-gutters align-items-center">  @* Satır (Bootstrap ızgara sistemi) *@
+                    <div class="col mr-2">                  @* Kartın yazı sütunu *@
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Bu Ayın Cirosu</div>  @* Kart başlığı: Bu Ayın Cirosu *@
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.MonthlyIncome.ToString("N0") ₺</div>  @* Bu ayın gelirini binlik ayraçla yaz (N0) *@
+                    </div>
+                    <div class="col-auto"><i class="fas fa-lira-sign fa-2x text-gray-300"></i></div>  @* Lira simgesi *@
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
+    <!-- ============ Grafik (veriler AJAX ile gelir) ============ -->
+    <div class="col-xl-7 mb-4">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card shadow h-100">                     @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-header py-3">                  @* Kartın başlık kısmı *@
+                <h6 class="m-0 font-weight-bold text-primary">Son 6 Ayın Cirosu</h6>  @* Başlık yazısı: Son 6 Ayın Cirosu *@
+            </div>
+            <div class="card-body">                         @* Kartın içerik kısmı *@
+                <canvas id="ciroGrafigi" height="140"></canvas>  @* Grafiğin çizileceği alan. JavaScript Chart.js ile buraya çizer *@
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Bugünün işleri ============ -->
+    <div class="col-xl-5 mb-4">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card shadow h-100">                     @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-header py-3">                  @* Kartın başlık kısmı *@
+                <h6 class="m-0 font-weight-bold text-primary">Bugünün İşleri</h6>  @* Başlık yazısı: Bugünün İşleri *@
+            </div>
+            <div class="card-body">                         @* Kartın içerik kısmı *@
+                <h6 class="font-weight-bold text-success"><i class="fas fa-key mr-1"></i> Teslim Edilecek Araçlar</h6>  @* Başlık yazısı: Teslim Edilecek Araçlar *@
+                @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): Model.TodayPickups.Count == 0 *@
+                @if (Model.TodayPickups.Count == 0)
+                {
+                    <p class="small text-gray-500">Bugün teslim edilecek araç yok.</p>  @* Liste boşsa gösterilen yazı *@
+                }
+                <ul class="list-group mb-3">                @* Liste kutusu *@
+                    @* Model.TodayPickups listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+                    @foreach (var item in Model.TodayPickups)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">  @* Listenin bir satırı *@
+                            <span>@item.CarName <small class="text-gray-500">(@item.Plate)</small></span>  @* Araç adı ve plakası *@
+                            <span class="small">@item.UserFullName</span>  @* Müşteri adı *@
+                        </li>
+                    }
+                </ul>
+
+                <h6 class="font-weight-bold text-danger"><i class="fas fa-undo mr-1"></i> İade Alınacak Araçlar</h6>  @* Başlık yazısı: İade Alınacak Araçlar *@
+                @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): Model.TodayReturns.Count == 0 *@
+                @if (Model.TodayReturns.Count == 0)
+                {
+                    <p class="small text-gray-500">Bugün iade alınacak araç yok.</p>  @* Liste boşsa gösterilen yazı *@
+                }
+                <ul class="list-group">                     @* Liste kutusu *@
+                    @* Model.TodayReturns listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+                    @foreach (var item in Model.TodayReturns)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">  @* Listenin bir satırı *@
+                            <span>@item.CarName <small class="text-gray-500">(@item.Plate)</small></span>  @* Araç adı ve plakası *@
+                            <span class="small">@item.UserFullName</span>  @* Müşteri adı *@
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Bu sayfaya özel JavaScript. Layout'taki RenderSectionAsync("Scripts") yerine yerleşir *@
+@section Scripts {
+    <script src="~/sbadmin/vendor/chart.js/Chart.min.js"></script>  @* JavaScript dosyasını yükle: Chart.min.js *@
+    <script>                                                @* JavaScript kodu başlıyor *@
+        // AJAX: /Admin/ChartData adresinden JSON veriyi alıp grafiği çiziyoruz
+        $.ajax({                                            // AJAX isteği: sayfa yenilenmeden sunucudan grafik verisini iste
+            url: "/Admin/ChartData",                        // AdminController'daki ChartData metoduna
+            method: "GET",                                  // GET isteği
+            success: function (data) {                      // Cevap gelince çalışır. data = {months:[...], totals:[...]}
+                new Chart(document.getElementById("ciroGrafigi"), {  // ciroGrafigi alanına yeni bir Chart.js grafiği çiz
+                    type: "bar",                            // Grafik türü: sütun
+                    data: {                                 // Grafiğin verileri:
+                        labels: data.months,                // Alttaki yazılar = ay isimleri
+                        datasets: [{                        // Veri seti:
+                            label: "Ciro (₺)",              // Veri setinin adı
+                            data: data.totals,              // Sütun yükseklikleri = aylık gelirler
+                            backgroundColor: "#8d5b3d"      // Sütun rengi (kahve)
+                        }]
+                    },
+                    options: {                              // Grafik ayarları:
+                        legend: { display: false },         // Açıklama kutusunu gizle
+                        scales: { yAxes: [{ ticks: { beginAtZero: true } }] }  // Y ekseni 0'dan başlasın
+                    }
+                });
+            },
+            error: function () {                            // Sunucuya ulaşılamazsa çalışır
+                $("#ciroGrafigi").replaceWith("<p class='text-danger'>Grafik verisi alınamadı!</p>");  // Grafiğin yerine kırmızı hata yazısı koy
+            }
+        });
+    </script>
+}

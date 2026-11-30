@@ -1,0 +1,87 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: EmployeeModel *@
+@model EmployeeModel
+@* Ekle ve Düzenle sayfalarında ortak kullanılan form alanları *@
+
+<div class="form-row">                                      @* Yan yana form kutuları için satır *@
+    <div class="col-md-6 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <label asp-for="FullName"></label>                  @* ad soyad etiketi ([Display] yazısı buraya gelir) *@
+        <input class="form-control" asp-for="FullName" />   @* ad soyad kutusu. Yazılan değer model.FullName alanına dolar *@
+        <span class="text-danger" asp-validation-for="FullName"></span>  @* ad soyad hatalıysa kırmızı hata mesajı burada çıkar *@
+    </div>
+    <div class="col-md-6 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <label asp-for="Position"></label>                  @* görev etiketi ([Display] yazısı buraya gelir) *@
+        <select asp-for="Position" class="form-control" asp-items="@ViewBag.Positions">  @* görev açılır listesi. Seçenekler Controller'da doldurulan ViewBag.Positions'den gelir *@
+            <option value="">-- Görev Seçiniz --</option>   @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
+        </select>
+        <span class="text-danger" asp-validation-for="Position"></span>  @* görev hatalıysa kırmızı hata mesajı burada çıkar *@
+    </div>
+</div>
+
+<div class="form-row">                                      @* Yan yana form kutuları için satır *@
+    <div class="col-md-6 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <label asp-for="Phone"></label>                     @* telefon etiketi ([Display] yazısı buraya gelir) *@
+        <input class="form-control" asp-for="Phone" />      @* telefon kutusu. Yazılan değer model.Phone alanına dolar *@
+        <span class="text-danger" asp-validation-for="Phone"></span>  @* telefon hatalıysa kırmızı hata mesajı burada çıkar *@
+    </div>
+    <div class="col-md-6 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <label asp-for="Email"></label>                     @* e-posta etiketi ([Display] yazısı buraya gelir) *@
+        <input class="form-control" asp-for="Email" />      @* e-posta kutusu. Yazılan değer model.Email alanına dolar *@
+        <span class="text-danger" asp-validation-for="Email"></span>  @* e-posta hatalıysa kırmızı hata mesajı burada çıkar *@
+    </div>
+</div>
+
+<!-- ============ Giriş bilgileri ============ -->
+<div class="card bg-light border-0 mb-3">                   @* Kart kutusu (gölgeli çerçeve) *@
+    <div class="card-body pb-1">                            @* Kartın içerik kısmı *@
+        <h6 class="font-weight-bold text-gray-800"><i class="fas fa-key marka-ikon"></i> Giriş Bilgileri</h6>  @* Başlık yazısı: Giriş Bilgileri *@
+        @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): Model.Id == 0 *@
+        @if (Model.Id == 0)
+        {
+            <p class="small text-gray-600">Çalışan, yukarıdaki <b>e-posta adresi</b> ve burada belirlediğiniz parola ile giriş ekranında <b>"Çalışan"</b> seçerek sisteme girer.</p>  @* Bilgi: çalışan e-posta ve bu parola ile giriş yapar *@
+            <div class="form-row">                          @* Yan yana form kutuları için satır *@
+                <div class="col-md-6 mb-3">                 @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+                    <label asp-for="Password"></label>      @* parola etiketi ([Display] yazısı buraya gelir) *@
+                    <input class="form-control" asp-for="Password" type="password" autocomplete="new-password" />  @* parola kutusu. Yazılan değer model.Password alanına dolar *@
+                    <span class="text-danger" asp-validation-for="Password"></span>  @* parola hatalıysa kırmızı hata mesajı burada çıkar *@
+                </div>
+                <div class="col-md-6 mb-3">                 @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+                    <label asp-for="PasswordConfirm"></label>  @* parola tekrarı etiketi ([Display] yazısı buraya gelir) *@
+                    <input class="form-control" asp-for="PasswordConfirm" type="password" autocomplete="new-password" />  @* parola tekrarı kutusu. Yazılan değer model.PasswordConfirm alanına dolar *@
+                    <span class="text-danger" asp-validation-for="PasswordConfirm"></span>  @* parola tekrarı hatalıysa kırmızı hata mesajı burada çıkar *@
+                </div>
+            </div>
+        }
+        else
+        {
+            <p class="small text-gray-600">                 @* Bilgi yazısı *@
+                Çalışan, <b>@Model.Email</b> adresi ile giriş yapar.  @* Çalışanın giriş e-postasını göster *@
+                <a asp-action="Password" asp-route-id="@Model.Id"><i class="fas fa-key"></i> Şifresini değiştirmek için tıklayın</a>  @* "Şifresini değiştirmek için tıklayın" linki: /Employee/Password adresine gider (id=Model.Id de eklenir) *@
+            </p>
+        }
+    </div>
+</div>
+
+<div class="form-row">                                      @* Yan yana form kutuları için satır *@
+    <div class="col-md-4 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <label asp-for="LocationId"></label>                @* şube etiketi ([Display] yazısı buraya gelir) *@
+        <select asp-for="LocationId" class="form-control" asp-items="@ViewBag.Locations">  @* şube açılır listesi. Seçenekler Controller'da doldurulan ViewBag.Locations'den gelir *@
+            <option value="0">-- Şube Seçiniz --</option>   @* Listenin ilk seçeneği (0 = seçilmedi) *@
+        </select>
+        <span class="text-danger" asp-validation-for="LocationId"></span>  @* şube hatalıysa kırmızı hata mesajı burada çıkar *@
+    </div>
+    <div class="col-md-4 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <label asp-for="HireDate"></label>                  @* işe başlama tarihi etiketi ([Display] yazısı buraya gelir) *@
+        <input class="form-control" asp-for="HireDate" type="date" />  @* işe başlama tarihi kutusu. Yazılan değer model.HireDate alanına dolar *@
+    </div>
+    <div class="col-md-4 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <label asp-for="Salary"></label>                    @* maaş etiketi ([Display] yazısı buraya gelir) *@
+        <input class="form-control" asp-for="Salary" />     @* maaş kutusu. Yazılan değer model.Salary alanına dolar *@
+        <span class="text-danger" asp-validation-for="Salary"></span>  @* maaş hatalıysa kırmızı hata mesajı burada çıkar *@
+    </div>
+</div>
+
+<div class="mb-3">                                          @* Alt boşluklu bir form grubu *@
+    <input class="form-check-inline" asp-for="IsActive" />  @* Onay kutusu (bool olduğu için otomatik checkbox). İşaretliyse IsActive = true *@
+    <label asp-for="IsActive"></label>                      @* aktif etiketi ([Display] yazısı buraya gelir) *@
+    <small class="text-gray-500">(İşten ayrılan çalışanı pasif yapabilirsiniz)</small>  @* Küçük bilgi yazısı *@
+</div>

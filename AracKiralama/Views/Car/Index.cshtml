@@ -1,0 +1,82 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: List<CarModel> *@
+@model List<CarModel>
+@* C# kod bloğu başlıyor *@
+@{
+    ViewData["Title"] = "Araçlar";                          // Sayfa başlığı: "Araçlar" (Layout'ta tarayıcı sekmesine yazılır)
+}
+
+<div class="card shadow mb-4">                              @* Kart kutusu (gölgeli çerçeve) *@
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">  @* Kartın başlık kısmı *@
+        <h5 class="m-0 font-weight-bold text-primary">Araç Filosu</h5>  @* Başlık yazısı: Araç Filosu *@
+        @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): User.IsInRole("Admin") *@
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Araç Ekle</a>  @* "Araç Ekle" linki: /Car/Add adresine gider *@
+        }
+    </div>
+    <div class="card-body">                                 @* Kartın içerik kısmı *@
+        <table class="table table-hover datatable">         @* Tablo. datatable sınıfı varsa arama, sıralama, sayfalama otomatik eklenir *@
+            <thead>                                         @* Tablonun başlık satırı *@
+                <tr>                                        @* Yeni bir tablo satırı *@
+                    <th>Fotoğraf</th>                       @* Tablo sütun başlığı: Fotoğraf *@
+                    <th>Araç</th>                           @* Tablo sütun başlığı: Araç *@
+                    <th>Kategori</th>                       @* Tablo sütun başlığı: Kategori *@
+                    <th>Plaka</th>                          @* Tablo sütun başlığı: Plaka *@
+                    <th>Yıl</th>                            @* Tablo sütun başlığı: Yıl *@
+                    <th>Yakıt / Vites</th>                  @* Tablo sütun başlığı: Yakıt / Vites *@
+                    <th>Günlük Ücret</th>                   @* Tablo sütun başlığı: Günlük Ücret *@
+                    <th>Bugün</th>                          @* Tablo sütun başlığı: Bugün *@
+                    <th>Durumu</th>                         @* Tablo sütun başlığı: Durumu *@
+                    <th>İşlemler</th>                       @* Tablo sütun başlığı: İşlemler *@
+                </tr>
+            </thead>
+            <tbody>                                         @* Tablonun veri satırları *@
+                @* Model listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+                @foreach (var item in Model)
+                {
+                    <tr>                                    @* Yeni bir tablo satırı *@
+                        <td><img src="~/carPhotos/@item.PhotoUrl" class="car-thumb" /></td>  @* Aracın küçük fotoğrafı *@
+                        <td><b>@item.BrandName</b> @item.Model</td>  @* Marka (kalın) ve model *@
+                        <td><span class="badge badge-dark">@item.CategoryName</span></td>  @* Kategori rozeti *@
+                        <td>@item.Plate</td>                @* Bu satırdaki kaydın plaka değerini yaz *@
+                        <td>@item.Year</td>                 @* Bu satırdaki kaydın model yılı değerini yaz *@
+                        <td>@item.FuelType / @item.Transmission</td>  @* Yakıt ve vites *@
+                        <td>@item.DailyPrice.ToString("N0") ₺</td>  @* Kaydın günlük ücret değerini biçimlendirerek yaz (N0) *@
+                        <td>                                @* Tablo hücresi *@
+                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): item.IsRentedNow *@
+                            @if (item.IsRentedNow)
+                            {
+                                <span class="badge badge-warning">Kirada</span>  @* Sarı Kirada rozeti *@
+                            }
+                            else
+                            {
+                                <span class="badge badge-success">Müsait</span>  @* Yeşil Müsait rozeti *@
+                            }
+                        </td>
+                        <td>                                @* Tablo hücresi *@
+                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): item.IsActive *@
+                            @if (item.IsActive)
+                            {
+                                <span class="badge badge-success">Aktif</span>  @* Yeşil Aktif rozeti *@
+                            }
+                            else
+                            {
+                                <span class="badge badge-secondary">Pasif</span>  @* Gri Pasif rozeti *@
+                            }
+                        </td>
+                        <td class="text-nowrap">            @* İşlem butonlarının hücresi (alt satıra kaymasın) *@
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Details" asp-route-id="@item.Id" title="Detay"><i class="fas fa-eye"></i></a>  @* Link: /Car/Details adresine gider (id=item.Id de eklenir) *@
+                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): User.IsInRole("Admin") *@
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Update" asp-route-id="@item.Id">Düzenle</a>  @* "Düzenle" linki: /Car/Update adresine gider (id=item.Id de eklenir) *@
+                                <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@item.Id">Sil</a>  @* "Sil" linki: /Car/Delete adresine gider (id=item.Id de eklenir) *@
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">Toplam Araç Sayısı : @Model.Count</div>  @* Listede kaç araç olduğunu yaz *@
+</div>

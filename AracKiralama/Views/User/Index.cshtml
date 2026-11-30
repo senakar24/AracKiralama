@@ -1,0 +1,74 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: List<UserModel> *@
+@model List<UserModel>
+@* C# kod bloğu başlıyor *@
+@{
+    var role = ViewBag.Role as string;                      // Seçili rolü ViewBag'den al
+    var baslik = role == "Uye" ? "Müşteriler" : role == "Admin" ? "Yöneticiler" : "Tüm Kullanıcılar";  // Role göre sayfa başlığı belirle
+    ViewData["Title"] = baslik;                             // Sekme başlığı
+}
+
+<div class="card shadow mb-4">                              @* Kart kutusu (gölgeli çerçeve) *@
+    <div class="card-header py-3">                          @* Kartın başlık kısmı *@
+        <h5 class="m-0 font-weight-bold text-primary">@baslik</h5>  @* Başlık yazısı: baslik *@
+    </div>
+    <div class="card-body">                                 @* Kartın içerik kısmı *@
+        <table class="table table-hover datatable">         @* Tablo. datatable sınıfı varsa arama, sıralama, sayfalama otomatik eklenir *@
+            <thead>                                         @* Tablonun başlık satırı *@
+                <tr>                                        @* Yeni bir tablo satırı *@
+                    <th></th>                               @* Tablo sütun başlığı *@
+                    <th>Adı Soyadı</th>                     @* Tablo sütun başlığı: Adı Soyadı *@
+                    <th>Kullanıcı Adı</th>                  @* Tablo sütun başlığı: Kullanıcı Adı *@
+                    <th>E-Posta</th>                        @* Tablo sütun başlığı: E-Posta *@
+                    <th>Telefon</th>                        @* Tablo sütun başlığı: Telefon *@
+                    <th>TC / Ehliyet</th>                   @* Tablo sütun başlığı: TC / Ehliyet *@
+                    <th>Kiralama</th>                       @* Tablo sütun başlığı: Kiralama *@
+                    <th>Yetki</th>                          @* Tablo sütun başlığı: Yetki *@
+                    <th>Durum</th>                          @* Tablo sütun başlığı: Durum *@
+                    <th>İşlemler</th>                       @* Tablo sütun başlığı: İşlemler *@
+                </tr>
+            </thead>
+            <tbody>                                         @* Tablonun veri satırları *@
+                @* Model listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+                @foreach (var item in Model)
+                {
+                    <tr>                                    @* Yeni bir tablo satırı *@
+                        <td><img src="~/userPhotos/@item.PhotoUrl" class="rounded-circle" width="40" height="40" style="object-fit:cover" /></td>  @* Kullanıcının yuvarlak profil fotoğrafı *@
+                        <td>@item.FullName</td>             @* Bu satırdaki kaydın ad soyad değerini yaz *@
+                        <td>@item.UserName</td>             @* Bu satırdaki kaydın kullanıcı adı değerini yaz *@
+                        <td>@item.Email</td>                @* Bu satırdaki kaydın e-posta değerini yaz *@
+                        <td>@item.Phone</td>                @* Bu satırdaki kaydın telefon değerini yaz *@
+                        <td class="small">@item.TcNo<br />@item.LicenseNo</td>  @* TC No ve altında ehliyet no *@
+                        <td>@item.RentalCount</td>          @* Bu satırdaki kaydın kiralama sayısı değerini yaz *@
+                        <td>                                @* Tablo hücresi *@
+                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): item.Role == "Admin" *@
+                            @if (item.Role == "Admin")
+                            {
+                                <span class="badge badge-success">Yönetici</span>  @* Yönetici rozeti *@
+                            }
+                            else
+                            {
+                                <span class="badge badge-info">Üye</span>  @* Üye rozeti *@
+                            }
+                        </td>
+                        <td>                                @* Tablo hücresi *@
+                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): item.IsActive *@
+                            @if (item.IsActive)
+                            {
+                                <span class="badge badge-success">Aktif</span>  @* Yeşil Aktif rozeti *@
+                            }
+                            else
+                            {
+                                <span class="badge badge-secondary">Pasif</span>  @* Gri Pasif rozeti *@
+                            }
+                        </td>
+                        <td class="text-nowrap">            @* İşlem butonlarının hücresi (alt satıra kaymasın) *@
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Update" asp-route-id="@item.Id">Düzenle</a>  @* "Düzenle" linki: /User/Update adresine gider (id=item.Id de eklenir) *@
+                            <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@item.Id">Sil</a>  @* "Sil" linki: /User/Delete adresine gider (id=item.Id de eklenir) *@
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">Toplam Kullanıcı : @Model.Count</div>  @* Listede kaç kullanıcı olduğunu yaz *@
+</div>

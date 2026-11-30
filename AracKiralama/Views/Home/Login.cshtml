@@ -1,0 +1,94 @@
+@* C# kod bloğu başlıyor *@
+@{
+    Layout = null;                                          // Bu sayfa ortak çerçeveyi (Layout) KULLANMASIN, kendi HTML'i var
+}
+@* Bu sayfaya Controller'dan gelen veri tipi: LoginModel *@
+@model LoginModel
+
+<!DOCTYPE html>                                             @* Bu bir HTML5 sayfasıdır *@
+<html lang="tr">                                            @* HTML sayfasının başlangıcı, dil Türkçe *@
+<head>                                                      @* Sayfanın görünmeyen ayarları (başlık, CSS) burada *@
+    <meta charset="utf-8">                                  @* Türkçe karakterler düzgün görünsün (UTF-8) *@
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">  @* Telefonda da düzgün görünsün (mobil uyum) *@
+    <title>Oturum Aç - DriveGo</title>                      @* Tarayıcı sekmesinde yazan başlık *@
+    <link rel="icon" type="image/png" href="~/img/favicon.png">  @* Tarayıcı sekmesindeki küçük logo *@
+    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">  @* Stil (CSS) dosyasını yükle: all.min.css *@
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">  @* Stil (CSS) dosyasını yükle: css *@
+    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">  @* Stil (CSS) dosyasını yükle: sb-admin-2.min.css *@
+    <link href="~/css/site.css" rel="stylesheet">           @* Stil (CSS) dosyasını yükle: site.css *@
+</head>
+
+<body class="bg-gradient-primary">                          @* Sayfanın görünen kısmı burada başlar *@
+    <div class="container">                                 @* Sayfa içeriğini ortalayan kapsayıcı *@
+        <div class="row justify-content-center">            @* Satır (Bootstrap ızgara sistemi) *@
+            <div class="col-xl-5 col-lg-6 col-md-8">        @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+
+                <div class="card o-hidden border-0 shadow-lg my-5">  @* Kart kutusu (gölgeli çerçeve) *@
+                    <div class="card-body p-5">             @* Kartın içerik kısmı *@
+                        <div class="text-center mb-4">      @* İçeriği ortala *@
+                            <a asp-action="Index"><img src="~/img/logo.png" alt="DriveGo Araç Kiralama" class="img-fluid logo-tam mb-2" /></a>  @* Link: /Home/Index adresine gider *@
+                            <p class="text-gray-600 small">Hesabınıza giriş yapın</p>  @* Bilgi yazısı *@
+                        </div>
+
+                        <form class="user" asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">  @* Form: "Kaydet"e basılınca [HttpPost] Login metoduna gönderilir *@
+                            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>  @* Modelle ilgili genel hata mesajları burada çıkar *@
+
+                            <!-- Giriş türü seçimi -->
+                            <div class="btn-group btn-group-toggle d-flex mb-3" data-toggle="buttons">  @* Giriş türü seçimi: 3 buton yan yana *@
+                                <label class="btn btn-outline-primary w-100 @(Model?.LoginType != "Calisan" && Model?.LoginType != "Yonetici" ? "active" : "")">  @* Müşteri butonu. Daha önce başka tür seçilmediyse seçili (active) görünür *@
+                                    <input type="radio" name="LoginType" value="Musteri" checked="@(Model?.LoginType != "Calisan" && Model?.LoginType != "Yonetici")">  @* Müşteri seçeneği. Seçilirse LoginType = Musteri gönderilir *@
+                                    <i class="fas fa-user"></i> Müşteri  @* Simge ve yazı *@
+                                </label>
+                                <label class="btn btn-outline-primary w-100 @(Model?.LoginType == "Calisan" ? "active" : "")">  @* Çalışan butonu. Çalışan seçildiyse seçili görünür *@
+                                    <input type="radio" name="LoginType" value="Calisan" checked="@(Model?.LoginType == "Calisan")">  @* Çalışan seçeneği. Seçilirse LoginType = Calisan gönderilir *@
+                                    <i class="fas fa-user-tie"></i> Çalışan  @* Simge ve yazı *@
+                                </label>
+                                <label class="btn btn-outline-primary w-100 @(Model?.LoginType == "Yonetici" ? "active" : "")">  @* Yönetici butonu *@
+                                    <input type="radio" name="LoginType" value="Yonetici" checked="@(Model?.LoginType == "Yonetici")">  @* Yönetici seçeneği. Seçilirse LoginType = Yonetici gönderilir *@
+                                    <i class="fas fa-user-shield"></i> Yönetici  @* Simge ve yazı *@
+                                </label>
+                            </div>
+                            <div class="form-group">        @* Bir form grubu (etiket + kutu) *@
+                                <input class="form-control form-control-user" asp-for="UserName" placeholder="Kullanıcı Adı" id="girisKutusu">  @* kullanıcı adı kutusu. Yazılan değer model.UserName alanına dolar *@
+                                <span class="text-danger small" asp-validation-for="UserName"></span>  @* kullanıcı adı hatalıysa kırmızı hata mesajı burada çıkar *@
+                            </div>
+                            <div class="form-group">        @* Bir form grubu (etiket + kutu) *@
+                                <input type="password" class="form-control form-control-user" asp-for="Password" placeholder="Parola">  @* parola kutusu. Yazılan değer model.Password alanına dolar *@
+                                <span class="text-danger small" asp-validation-for="Password"></span>  @* parola hatalıysa kırmızı hata mesajı burada çıkar *@
+                            </div>
+                            <div class="form-group">        @* Bir form grubu (etiket + kutu) *@
+                                <div class="custom-control custom-checkbox small">  @* Onay kutusu kapsayıcısı *@
+                                    <input type="checkbox" class="custom-control-input" asp-for="KeepMe">  @* Beni Hatırla kutusu. Yazılan değer model.KeepMe alanına dolar *@
+                                    <label class="custom-control-label" asp-for="KeepMe"></label>  @* Beni Hatırla etiketi ([Display] yazısı buraya gelir) *@
+                                </div>
+                            </div>
+                            <input type="submit" class="btn btn-primary btn-user btn-block" value="Oturum Aç" />  @* Formu gönderen buton *@
+                        </form>
+                        <hr>                                @* Yatay çizgi *@
+                        <div class="text-center">           @* İçeriği ortala *@
+                            <a class="small" asp-action="Register">Hesabınız yok mu? Hemen kayıt olun</a><br />  @* "Hesabınız yok mu? Hemen kayıt olun" linki: /Home/Register adresine gider *@
+                            <a class="small" asp-action="Index">&larr; Ana sayfaya dön</a>  @* "&larr; Ana sayfaya dön" linki: /Home/Index adresine gider *@
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>  @* JavaScript dosyasını yükle: jquery.min.js *@
+    <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>  @* JavaScript dosyasını yükle: bootstrap.bundle.min.js *@
+    <script src="~/sbadmin/js/sb-admin-2.min.js"></script>  @* JavaScript dosyasını yükle: sb-admin-2.min.js *@
+    <script>                                                @* JavaScript kodu başlıyor *@
+        // Çalışan girişi seçilince kutuya "E-Posta" yazsın (çalışanlar e-posta ile giriş yapar)
+        function kutuyuAyarla() {                           // Kutunun ipucu yazısını ayarlayan fonksiyon
+            var tur = $("input[name='LoginType']:checked").val();  // Hangi giriş türü seçili? (Musteri / Calisan / Yonetici)
+            $("#girisKutusu").attr("placeholder", tur === "Calisan" ? "E-Posta Adresi" : "Kullanıcı Adı");  // Çalışansa kutuda E-Posta Adresi, değilse Kullanıcı Adı yazsın
+        }
+        $("input[name='LoginType']").change(kutuyuAyarla);  // Giriş türü değişince fonksiyonu çalıştır
+        kutuyuAyarla();                                     // Sayfa açılınca bir kez çalıştır
+    </script>
+    @* Controller'da _notyf ile oluşturulan bildirimleri burada göster *@
+    @await Component.InvokeAsync("Notyf")
+</body>
+</html>

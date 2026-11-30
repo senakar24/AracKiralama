@@ -1,0 +1,39 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: CarModel *@
+@model CarModel
+@* C# kod bloğu başlıyor *@
+@{
+    ViewData["Title"] = "Araç Düzenle";                     // Sayfa başlığı: "Araç Düzenle" (Layout'ta tarayıcı sekmesine yazılır)
+}
+
+<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
+    <div class="col-lg-7">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card shadow">                           @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-header"><h5 class="m-0 font-weight-bold text-primary">Araç Düzenle</h5></div>  @* Kart başlığı: Araç Düzenle *@
+            <div class="card-body">                         @* Kartın içerik kısmı *@
+                <form asp-action="Update" method="post" enctype="multipart/form-data">  @* Form: "Kaydet"e basılınca [HttpPost] Update metoduna gönderilir *@
+                    <input type="hidden" asp-for="Id" />    @* Gizli kutu: kaydın Id'si forma gömülür, hangi kayıt olduğu bilinsin diye *@
+                    <input type="hidden" asp-for="PhotoUrl" />  @* Gizli kutu: kaydın PhotoUrl'si forma gömülür, hangi kayıt olduğu bilinsin diye *@
+
+                    <partial name="_CarForm" model="Model" />  @* _CarForm parça sayfasını (partial view) buraya ekle *@
+
+                    <input type="submit" class="btn btn-primary" value="Kaydet" />  @* Formu gönderen buton *@
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>  @* "Vazgeç" linki: /Car/Index adresine gider *@
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+        <div class="card shadow">                           @* Kart kutusu (gölgeli çerçeve) *@
+            <div class="card-header">Mevcut Fotoğraf</div>  @* Kart başlığı: Mevcut Fotoğraf *@
+            <div class="card-body text-center">             @* Kartın içerik kısmı *@
+                <img src="~/carPhotos/@(Model.PhotoUrl ?? "no-car.png")" class="img-fluid rounded" />  @* Fotoğraf. Dosya adı veritabanındaki PhotoUrl alanından gelir *@
+                <p class="small text-gray-500 mt-2">Değiştirmek için soldan yeni fotoğraf seçin.</p>  @* Bilgi yazısı *@
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Bu sayfaya özel JavaScript. Layout'taki RenderSectionAsync("Scripts") yerine yerleşir *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />            @* Doğrulamayı tarayıcıda da yap: boş alan varsa sunucuya gitmeden uyarı çıkar *@
+}

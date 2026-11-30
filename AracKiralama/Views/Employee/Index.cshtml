@@ -1,0 +1,80 @@
+@* Bu sayfaya Controller'dan gelen veri tipi: List<EmployeeModel> *@
+@model List<EmployeeModel>
+@* C# kod bloğu başlıyor *@
+@{
+    ViewData["Title"] = "Çalışanlar";                       // Sayfa başlığı: "Çalışanlar" (Layout'ta tarayıcı sekmesine yazılır)
+}
+
+<!-- Şubelere göre çalışan sayısı -->
+<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
+    @* Model.GroupBy(x => x.LocationName) listesindeki HER eleman için aşağıdaki bloğu tekrarla (grup = o anki eleman) *@
+    @foreach (var grup in Model.GroupBy(x => x.LocationName))
+    {
+        <div class="col-md-4 mb-4">                         @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+            <div class="card border-left-primary shadow h-100 py-2">  @* Kart kutusu (gölgeli çerçeve) *@
+                <div class="card-body">                     @* Kartın içerik kısmı *@
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">@grup.Key</div>  @* Şube adı (grubun anahtarı) *@
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">@grup.Count() çalışan</div>  @* O şubedeki çalışan sayısı *@
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="card shadow mb-4">                              @* Kart kutusu (gölgeli çerçeve) *@
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">  @* Kartın başlık kısmı *@
+        <h5 class="m-0 font-weight-bold text-primary">Çalışanlar</h5>  @* Başlık yazısı: Çalışanlar *@
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Çalışan Ekle</a>  @* "Çalışan Ekle" linki: /Employee/Add adresine gider *@
+    </div>
+    <div class="card-body">                                 @* Kartın içerik kısmı *@
+        <table class="table table-hover datatable">         @* Tablo. datatable sınıfı varsa arama, sıralama, sayfalama otomatik eklenir *@
+            <thead>                                         @* Tablonun başlık satırı *@
+                <tr>                                        @* Yeni bir tablo satırı *@
+                    <th>Adı Soyadı</th>                     @* Tablo sütun başlığı: Adı Soyadı *@
+                    <th>Görevi</th>                         @* Tablo sütun başlığı: Görevi *@
+                    <th>Şube</th>                           @* Tablo sütun başlığı: Şube *@
+                    <th>Telefon</th>                        @* Tablo sütun başlığı: Telefon *@
+                    <th>E-Posta</th>                        @* Tablo sütun başlığı: E-Posta *@
+                    <th>İşe Başlama</th>                    @* Tablo sütun başlığı: İşe Başlama *@
+                    <th>Maaş</th>                           @* Tablo sütun başlığı: Maaş *@
+                    <th>Durum</th>                          @* Tablo sütun başlığı: Durum *@
+                    <th>İşlemler</th>                       @* Tablo sütun başlığı: İşlemler *@
+                </tr>
+            </thead>
+            <tbody>                                         @* Tablonun veri satırları *@
+                @* Model listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+                @foreach (var item in Model)
+                {
+                    <tr>                                    @* Yeni bir tablo satırı *@
+                        <td><i class="fas fa-user-tie text-gray-400"></i> @item.FullName</td>  @* Çalışanın adı (simgeyle) *@
+                        <td><span class="badge badge-info">@item.Position</span></td>  @* Görev rozeti *@
+                        <td>@item.LocationName</td>         @* Bu satırdaki kaydın şube adı değerini yaz *@
+                        <td>@item.Phone</td>                @* Bu satırdaki kaydın telefon değerini yaz *@
+                        <td class="small">@item.Email</td>  @* Bu satırdaki kaydın e-posta değerini yaz *@
+                        <td>@item.HireDate.ToString("dd.MM.yyyy")</td>  @* Kaydın işe başlama tarihi değerini biçimlendirerek yaz (dd.MM.yyyy) *@
+                        <td>@item.Salary.ToString("N0") ₺</td>  @* Kaydın maaş değerini biçimlendirerek yaz (N0) *@
+                        <td>                                @* Tablo hücresi *@
+                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): item.IsActive *@
+                            @if (item.IsActive)
+                            {
+                                <span class="badge badge-success">Aktif</span>  @* Yeşil Aktif rozeti *@
+                            }
+                            else
+                            {
+                                <span class="badge badge-secondary">Ayrıldı</span>  @* Gri Ayrıldı rozeti (pasif çalışan) *@
+                            }
+                        </td>
+                        <td class="text-nowrap">            @* İşlem butonlarının hücresi (alt satıra kaymasın) *@
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Password" asp-route-id="@item.Id" title="Şifre Belirle"><i class="fas fa-key"></i> Şifre</a>  @* "Şifre" linki: /Employee/Password adresine gider (id=item.Id de eklenir) *@
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Update" asp-route-id="@item.Id">Düzenle</a>  @* "Düzenle" linki: /Employee/Update adresine gider (id=item.Id de eklenir) *@
+                            <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@item.Id">Sil</a>  @* "Sil" linki: /Employee/Delete adresine gider (id=item.Id de eklenir) *@
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">                               @* Kartın alt kısmı *@
+        Toplam Çalışan : @Model.Count &nbsp;|&nbsp; Aylık Toplam Maaş : @Model.Where(x => x.IsActive).Sum(x => x.Salary).ToString("N0") ₺  @* Çalışan sayısı ve aktif çalışanların maaş toplamı *@
+    </div>
+</div>
