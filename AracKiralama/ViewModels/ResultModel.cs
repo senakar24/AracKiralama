@@ -1,11 +1,18 @@
-namespace AracKiralama.ViewModels                               // Bu dosya AracKiralama.ViewModels grubuna (klasörüne) ait
+﻿namespace AracKiralama.ViewModels
 {
-    // AJAX isteklerine JSON olarak döndürdüğümüz cevap
-    public class ResultModel                                    // ResultModel adında bir sınıf (kalıp) tanımlıyorum
+    public class ResultModel
     {
-        public bool Status { get; set; }                        // Durum (Beklemede, Onaylandı, Tamamlandı, İptal)
-        public string Message { get; set; } = "";               // Kullanıcıya gösterilecek mesaj
-        public int Days { get; set; }                           // Kaç gün kiralanıyor
-        public decimal TotalPrice { get; set; }                 // Toplam kira ücreti
+        public bool Status { get; set; }
+        public string Message { get; set; } = "";
+        public int Days { get; set; }
+
+        public decimal DailyPrice { get; set; }
+        public decimal BasePrice { get; set; }
+        public decimal ExtrasPrice { get; set; }
+        public decimal Discount { get; set; }
+        public decimal OneWayFee { get; set; }
+        public int KmAllowance { get; set; }
+        public decimal Deposit { get; set; }
+        public decimal TotalPrice { get; set; }
     }
 }

@@ -1,0 +1,56 @@
+@model List<RoleModel>
+@{
+    ViewData["Title"] = "Rol Yönetimi";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">Rol (Yetki) Yönetimi</h5>
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Rol Ekle</a>
+    </div>
+    <div class="card-body">
+        <p class="small text-gray-600">
+            Roller ASP.NET Identity ile tutulur (<b>AspNetRoles</b> tablosu). Kullanıcılara rol atamak için
+            <a asp-controller="User" asp-action="Index">Tüm Kullanıcılar</a> sayfasındaki <b>Roller</b> butonunu kullanın.
+            <b>Admin</b>, <b>Calisan</b> ve <b>Uye</b> sistem rolleridir; silinemez ve adı değiştirilemez.
+        </p>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Rol Adı</th>
+                    <th>Açıklama</th>
+                    <th>Kullanıcı Sayısı</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>
+                            <b>@item.Name</b>
+                            @if (item.IsSystemRole)
+                            {
+                                <span class="badge badge-light ml-1">Sistem</span>
+                            }
+                        </td>
+                        <td class="small">@item.Description</td>
+                        <td>
+                            <a asp-controller="User" asp-action="Index" asp-route-role="@item.Name">@item.UserCount kullanıcı</a>
+                        </td>
+                        <td class="text-nowrap">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Update" asp-route-id="@item.Id">Düzenle</a>
+                            @if (!item.IsSystemRole)
+                            {
+                                <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@item.Id">Sil</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">Toplam Rol : @Model.Count</div>
+</div>

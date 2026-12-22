@@ -1,29 +1,39 @@
-using System.ComponentModel.DataAnnotations.Schema;             // [Column] gibi veritabanı etiketleri buradan gelir
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace AracKiralama.Models                                   // Bu dosya AracKiralama.Models grubuna (klasörüne) ait
+namespace AracKiralama.Models
 {
-    // Araç tablosu. Her araç bir markaya ve bir kategoriye bağlıdır (yabancı anahtarlar).
-    public class Car : BaseEntity                               // Car tablosu. BaseEntity'den kalıtım: Id, IsActive, Created, Updated burada da var
+    public class Car : BaseEntity
     {
-        public int BrandId { get; set; }                        // Hangi markaya ait? (Brands tablosundaki Id) = yabancı anahtar
-        public Brand? Brand { get; set; }                       // O markanın kendisi (car.Brand.Name ile adına ulaşılır) (? = boş bırakılabilir)
+        public int BrandId { get; set; }
+        public Brand? Brand { get; set; }
 
-        public int CategoryId { get; set; }                     // Hangi kategoride? (Categories tablosundaki Id) = yabancı anahtar
-        public Category? Category { get; set; }                 // O kategorinin kendisi (? = boş bırakılabilir)
+        public int CategoryId { get; set; }
+        public Category? Category { get; set; }
 
-        public string Model { get; set; } = "";                 // Araç modeli (Clio, Egea...)
-        public string Plate { get; set; } = "";                 // Plaka
-        public int Year { get; set; }                           // Model yılı
-        public string FuelType { get; set; } = "";      // Benzin, Dizel, Elektrik, Hibrit
-        public string Transmission { get; set; } = "";  // Manuel, Otomatik
-        public int Seats { get; set; } = 5;             // Koltuk sayısı
+        public string Model { get; set; } = "";
+        public string Plate { get; set; } = "";
+        public int Year { get; set; }
+        public string FuelType { get; set; } = "";
+        public string Transmission { get; set; } = "";
+        public int Seats { get; set; } = 5;
 
-        [Column(TypeName = "decimal(18,2)")]                    // Veritabanında para tipi olarak sakla (virgülden sonra 2 hane)
-        public decimal DailyPrice { get; set; }                 // Günlük kira ücreti
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal DailyPrice { get; set; }
 
-        public string PhotoUrl { get; set; } = "no-car.png";    // Fotoğraf dosyasının adı
-        public string? Description { get; set; }                // Açıklama (? = boş bırakılabilir)
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal Deposit { get; set; }
+        public int KmLimit { get; set; } = 300;
+        public int MinAge { get; set; } = 21;
+        public int MinLicenseYears { get; set; } = 1;
 
-        public List<Rental>? Rentals { get; set; }              // Bu kayda bağlı kiralamaların listesi (bire-çok ilişki) (? = boş bırakılabilir)
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal ExtraKmPrice { get; set; } = 4;
+        public int CurrentKm { get; set; }
+
+        public string PhotoUrl { get; set; } = "no-car.png";
+        public string? Description { get; set; }
+
+        public List<Rental>? Rentals { get; set; }
+        public List<Review>? Reviews { get; set; }
     }
 }

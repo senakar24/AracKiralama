@@ -1,23 +1,23 @@
-using System.ComponentModel.DataAnnotations;                    // [Required], [Display] gibi doğrulama etiketleri buradan gelir
+using System.ComponentModel.DataAnnotations;
 
-namespace AracKiralama.ViewModels                               // Bu dosya AracKiralama.ViewModels grubuna (klasörüne) ait
+namespace AracKiralama.ViewModels
 {
-    public class LocationModel : BaseModel                      // LocationModel: sayfada gösterilen/formdan gelen veri. Id, IsActive, Created, Updated BaseModel'den gelir
+    public class LocationModel : BaseModel
     {
-        [Display(Name = "Şube Adı")]                            // Formda bu alanın etiketi "Şube Adı" yazar
-        [Required(ErrorMessage = "Şube Adı Giriniz!")]          // Zorunlu alan. Boş bırakılırsa "Şube Adı Giriniz!" hatası çıkar
-        public string Name { get; set; } = "";                  // Ad
+        [Display(Name = "Şube Adı")]
+        [Required(ErrorMessage = "Şube Adı Giriniz!")]
+        public string Name { get; set; } = "";
 
-        [Display(Name = "Şehir")]                               // Formda bu alanın etiketi "Şehir" yazar
-        [Required(ErrorMessage = "Şehir Giriniz!")]             // Zorunlu alan. Boş bırakılırsa "Şehir Giriniz!" hatası çıkar
-        public string City { get; set; } = "";                  // Şehir
+        [Display(Name = "Şehir")]
+        [Required(ErrorMessage = "Şehir Giriniz!")]
+        public string City { get; set; } = "";
 
-        [Display(Name = "Adres")]                               // Formda bu alanın etiketi "Adres" yazar
-        [Required(ErrorMessage = "Adres Giriniz!")]             // Zorunlu alan. Boş bırakılırsa "Adres Giriniz!" hatası çıkar
-        public string Address { get; set; } = "";               // Adres
+        [Display(Name = "Adres")]
+        [Required(ErrorMessage = "Adres Giriniz!")]
+        public string Address { get; set; } = "";
 
-        [Display(Name = "Telefon")]                             // Formda bu alanın etiketi "Telefon" yazar
-        [Required(ErrorMessage = "Telefon Giriniz!")]           // Zorunlu alan. Boş bırakılırsa "Telefon Giriniz!" hatası çıkar
-        public string Phone { get; set; } = "";                 // Telefon numarası
+        [Display(Name = "Telefon")]
+        [Required(ErrorMessage = "Telefon Giriniz!")]
+        public string Phone { get; set; } = "";
     }
 }

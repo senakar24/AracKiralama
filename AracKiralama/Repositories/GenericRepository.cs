@@ -1,57 +1,55 @@
-using System.Linq.Expressions;                                  // Where(...) içine yazılan koşul tipi (Expression) buradan gelir
-using AracKiralama.Models;                                      // Models klasöründeki sınıfları (tablolar) kullanacağım
-using Microsoft.EntityFrameworkCore;                            // EF Core (veritabanı aracı) buradan gelir
+using System.Linq.Expressions;
+using AracKiralama.Models;
+using Microsoft.EntityFrameworkCore;
 
-namespace AracKiralama.Repositories                             // Bu dosya AracKiralama.Repositories grubuna (klasörüne) ait
+namespace AracKiralama.Repositories
 {
-    // Repository deseni: Veritabanı işlemlerini (ekle, sil, güncelle, listele)
-    // tek bir yerde topluyoruz. <T> sayesinde her tablo için aynı kodu kullanırız.
-    public class GenericRepository<T> where T : class           // <T> = herhangi bir tablo. GenericRepository<Car> denince T = Car olur
+    public class GenericRepository<T> where T : class
     {
-        public readonly AppDbContext _context;                  // Veritabanı köprüsü (alt sınıflar da kullanabilsin diye public)
-        private readonly DbSet<T> _dbSet;                       // Üzerinde çalışılan tablo (Cars, Brands...)
+        public readonly AppDbContext _context;
+        private readonly DbSet<T> _dbSet;
 
-        public GenericRepository(AppDbContext context)          // Yapıcı metot: AppDbContext'i ASP.NET kendisi verir
+        public GenericRepository(AppDbContext context)
         {
-            _context = context;                                 // ASP.NET'in verdiği nesneyi değişkende sakla
-            _dbSet = _context.Set<T>();                         // T hangi tabloysa onu seç
+            _context = context;
+            _dbSet = _context.Set<T>();
         }
 
-        public async Task<List<T>> GetAllAsync()                // TÜMÜNÜ LİSTELE
+        public async Task<List<T>> GetAllAsync()
         {
-            return await _dbSet.ToListAsync();                  // Tablodaki bütün satırları liste olarak getir (SELECT * FROM ...)
+            return await _dbSet.ToListAsync();
         }
 
-        public async Task<T?> GetByIdAsync(int id)              // ID İLE TEK KAYIT GETİR. T? = bulamazsa null döner
+        public async Task<T?> GetByIdAsync(int id)
         {
-            return await _dbSet.FindAsync(id);                  // Id'si eşleşen kaydı bul
+            return await _dbSet.FindAsync(id);
         }
 
-        public async Task AddAsync(T entity)                    // EKLE
+        public async Task AddAsync(T entity)
         {
-            await _dbSet.AddAsync(entity);                      // Yeni kaydı eklenecekler listesine koy
-            await _context.SaveChangesAsync();                  // KAYDET: değişiklik asıl burada veritabanına gider
+            await _dbSet.AddAsync(entity);
+            await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(T entity)                 // GÜNCELLE
+        public async Task UpdateAsync(T entity)
         {
-            _dbSet.Update(entity);                              // Bu kaydın değiştiğini işaretle
-            await _context.SaveChangesAsync();                  // KAYDET: değişiklik asıl burada veritabanına gider
+            _dbSet.Update(entity);
+            await _context.SaveChangesAsync();
         }
 
-        public async Task DeleteAsync(int id)                   // SİL
+        public async Task DeleteAsync(int id)
         {
-            var entity = await _dbSet.FindAsync(id);            // Önce silinecek kaydı bul
-            if (entity != null)                                 // Gerçekten varsa
+            var entity = await _dbSet.FindAsync(id);
+            if (entity != null)
             {
-                _dbSet.Remove(entity);                          // Silinecek olarak işaretle
-                await _context.SaveChangesAsync();              // KAYDET: değişiklik asıl burada veritabanına gider
+                _dbSet.Remove(entity);
+                await _context.SaveChangesAsync();
             }
         }
 
-        public IQueryable<T> Where(Expression<Func<T, bool>> expression)  // FİLTRELE: koşula uyan kayıtları getirir. Örnek: Where(u => u.UserName == "ahmet")
+        public IQueryable<T> Where(Expression<Func<T, bool>> expression)
         {
-            return _dbSet.Where(expression);                    // Koşulu tabloya uygula
+            return _dbSet.Where(expression);
         }
     }
 }

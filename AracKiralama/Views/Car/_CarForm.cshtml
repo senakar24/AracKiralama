@@ -1,83 +1,114 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: CarModel *@
-@model CarModel
-@* Ekle ve Düzenle sayfalarında ortak kullanılan form alanları (partial view) *@
+﻿@model CarModel
 
-<div class="form-row">                                      @* Yan yana form kutuları için satır *@
-    <div class="col-md-6 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <label asp-for="BrandId"></label>                   @* marka etiketi ([Display] yazısı buraya gelir) *@
-        <select asp-for="BrandId" class="form-control" asp-items="@ViewBag.Brands">  @* marka açılır listesi. Seçenekler Controller'da doldurulan ViewBag.Brands'den gelir *@
-            <option value="">-- Marka Seçiniz --</option>   @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
+<div class="form-row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="BrandId"></label>
+        <select asp-for="BrandId" class="form-control" asp-items="@ViewBag.Brands">
+            <option value="">-- Marka Seçiniz --</option>
         </select>
-        <span class="text-danger" asp-validation-for="BrandId"></span>  @* marka hatalıysa kırmızı hata mesajı burada çıkar *@
+        <span class="text-danger" asp-validation-for="BrandId"></span>
     </div>
-    <div class="col-md-6 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <label asp-for="CategoryId"></label>                @* kategori etiketi ([Display] yazısı buraya gelir) *@
-        <select asp-for="CategoryId" class="form-control" asp-items="@ViewBag.Categories">  @* kategori açılır listesi. Seçenekler Controller'da doldurulan ViewBag.Categories'den gelir *@
-            <option value="">-- Kategori Seçiniz --</option>  @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
+    <div class="col-md-6 mb-3">
+        <label asp-for="CategoryId"></label>
+        <select asp-for="CategoryId" class="form-control" asp-items="@ViewBag.Categories">
+            <option value="">-- Kategori Seçiniz --</option>
         </select>
-        <span class="text-danger" asp-validation-for="CategoryId"></span>  @* kategori hatalıysa kırmızı hata mesajı burada çıkar *@
+        <span class="text-danger" asp-validation-for="CategoryId"></span>
     </div>
 </div>
 
-<div class="form-row">                                      @* Yan yana form kutuları için satır *@
-    <div class="col-md-6 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <label asp-for="Model"></label>                     @* model etiketi ([Display] yazısı buraya gelir) *@
-        <input class="form-control" asp-for="Model" />      @* model kutusu. Yazılan değer model.Model alanına dolar *@
-        <span class="text-danger" asp-validation-for="Model"></span>  @* model hatalıysa kırmızı hata mesajı burada çıkar *@
+<div class="form-row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Model"></label>
+        <input class="form-control" asp-for="Model" />
+        <span class="text-danger" asp-validation-for="Model"></span>
     </div>
-    <div class="col-md-6 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <label asp-for="Plate"></label>                     @* plaka etiketi ([Display] yazısı buraya gelir) *@
-        <input class="form-control" asp-for="Plate" placeholder="07 ABC 123" />  @* plaka kutusu. Yazılan değer model.Plate alanına dolar *@
-        <span class="text-danger" asp-validation-for="Plate"></span>  @* plaka hatalıysa kırmızı hata mesajı burada çıkar *@
-    </div>
-</div>
-
-<div class="form-row">                                      @* Yan yana form kutuları için satır *@
-    <div class="col-md-6 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <label asp-for="Year"></label>                      @* model yılı etiketi ([Display] yazısı buraya gelir) *@
-        <input class="form-control" asp-for="Year" type="number" />  @* model yılı kutusu. Yazılan değer model.Year alanına dolar *@
-        <span class="text-danger" asp-validation-for="Year"></span>  @* model yılı hatalıysa kırmızı hata mesajı burada çıkar *@
-    </div>
-    <div class="col-md-6 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <label asp-for="Seats"></label>                     @* koltuk sayısı etiketi ([Display] yazısı buraya gelir) *@
-        <input class="form-control" asp-for="Seats" type="number" />  @* koltuk sayısı kutusu. Yazılan değer model.Seats alanına dolar *@
-        <span class="text-danger" asp-validation-for="Seats"></span>  @* koltuk sayısı hatalıysa kırmızı hata mesajı burada çıkar *@
+    <div class="col-md-6 mb-3">
+        <label asp-for="Plate"></label>
+        <input class="form-control" asp-for="Plate" placeholder="07 ABC 123" />
+        <span class="text-danger" asp-validation-for="Plate"></span>
     </div>
 </div>
 
-<div class="form-row">                                      @* Yan yana form kutuları için satır *@
-    <div class="col-md-4 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <label asp-for="FuelType"></label>                  @* yakıt türü etiketi ([Display] yazısı buraya gelir) *@
-        <select asp-for="FuelType" class="form-control" asp-items="@ViewBag.FuelTypes">  @* yakıt türü açılır listesi. Seçenekler Controller'da doldurulan ViewBag.FuelTypes'den gelir *@
-            <option value="">-- Seçiniz --</option>         @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
+<div class="form-row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Year"></label>
+        <input class="form-control" asp-for="Year" type="number" />
+        <span class="text-danger" asp-validation-for="Year"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Seats"></label>
+        <input class="form-control" asp-for="Seats" type="number" />
+        <span class="text-danger" asp-validation-for="Seats"></span>
+    </div>
+</div>
+
+<div class="form-row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="FuelType"></label>
+        <select asp-for="FuelType" class="form-control" asp-items="@ViewBag.FuelTypes">
+            <option value="">-- Seçiniz --</option>
         </select>
-        <span class="text-danger" asp-validation-for="FuelType"></span>  @* yakıt türü hatalıysa kırmızı hata mesajı burada çıkar *@
+        <span class="text-danger" asp-validation-for="FuelType"></span>
     </div>
-    <div class="col-md-4 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <label asp-for="Transmission"></label>              @* vites etiketi ([Display] yazısı buraya gelir) *@
-        <select asp-for="Transmission" class="form-control" asp-items="@ViewBag.Transmissions">  @* vites açılır listesi. Seçenekler Controller'da doldurulan ViewBag.Transmissions'den gelir *@
-            <option value="">-- Seçiniz --</option>         @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
+    <div class="col-md-4 mb-3">
+        <label asp-for="Transmission"></label>
+        <select asp-for="Transmission" class="form-control" asp-items="@ViewBag.Transmissions">
+            <option value="">-- Seçiniz --</option>
         </select>
-        <span class="text-danger" asp-validation-for="Transmission"></span>  @* vites hatalıysa kırmızı hata mesajı burada çıkar *@
+        <span class="text-danger" asp-validation-for="Transmission"></span>
     </div>
-    <div class="col-md-4 mb-3">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <label asp-for="DailyPrice"></label>                @* günlük ücret etiketi ([Display] yazısı buraya gelir) *@
-        <input class="form-control" asp-for="DailyPrice" />  @* günlük ücret kutusu. Yazılan değer model.DailyPrice alanına dolar *@
-        <span class="text-danger" asp-validation-for="DailyPrice"></span>  @* günlük ücret hatalıysa kırmızı hata mesajı burada çıkar *@
+    <div class="col-md-4 mb-3">
+        <label asp-for="DailyPrice"></label>
+        <input class="form-control" asp-for="DailyPrice" />
+        <span class="text-danger" asp-validation-for="DailyPrice"></span>
     </div>
 </div>
 
-<div class="mb-3">                                          @* Alt boşluklu bir form grubu *@
-    <label asp-for="Description"></label>                   @* açıklama etiketi ([Display] yazısı buraya gelir) *@
-    <textarea class="form-control" asp-for="Description" rows="2"></textarea>  @* Çok satırlı açıklama kutusu *@
+<div class="form-row">
+    <div class="col-md-3 mb-3">
+        <label asp-for="Deposit"></label>
+        <input class="form-control" asp-for="Deposit" />
+        <span class="text-danger" asp-validation-for="Deposit"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="KmLimit"></label>
+        <input class="form-control" asp-for="KmLimit" type="number" />
+        <span class="text-danger" asp-validation-for="KmLimit"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="MinAge"></label>
+        <input class="form-control" asp-for="MinAge" type="number" />
+        <span class="text-danger" asp-validation-for="MinAge"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="MinLicenseYears"></label>
+        <input class="form-control" asp-for="MinLicenseYears" type="number" />
+        <span class="text-danger" asp-validation-for="MinLicenseYears"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="ExtraKmPrice"></label>
+        <input class="form-control" asp-for="ExtraKmPrice" type="number" step="0.5" />
+        <span class="text-danger" asp-validation-for="ExtraKmPrice"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="CurrentKm"></label>
+        <input class="form-control" asp-for="CurrentKm" type="number" />
+        <span class="text-danger" asp-validation-for="CurrentKm"></span>
+    </div>
 </div>
 
-<div class="mb-3">                                          @* Alt boşluklu bir form grubu *@
-    <label asp-for="PhotoFile"></label>                     @* fotoğraf etiketi ([Display] yazısı buraya gelir) *@
-    <input class="form-control" asp-for="PhotoFile" accept="image/*" />  @* Dosya seçme kutusu (fotoğraf yüklemek için) *@
+<div class="mb-3">
+    <label asp-for="Description"></label>
+    <textarea class="form-control" asp-for="Description" rows="2"></textarea>
 </div>
 
-<div class="mb-3">                                          @* Alt boşluklu bir form grubu *@
-    <input class="form-check-inline" asp-for="IsActive" />  @* Onay kutusu (bool olduğu için otomatik checkbox). İşaretliyse IsActive = true *@
-    <label asp-for="IsActive"></label>                      @* aktif etiketi ([Display] yazısı buraya gelir) *@
+<div class="mb-3">
+    <label asp-for="PhotoFile"></label>
+    <input class="form-control" asp-for="PhotoFile" accept="image/*" />
+</div>
+
+<div class="mb-3">
+    <input class="form-check-inline" asp-for="IsActive" />
+    <label asp-for="IsActive"></label>
 </div>

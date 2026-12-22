@@ -1,17 +1,17 @@
-using System.ComponentModel.DataAnnotations;                    // [Required], [Display] gibi doğrulama etiketleri buradan gelir
+using System.ComponentModel.DataAnnotations;
 
-namespace AracKiralama.ViewModels                               // Bu dosya AracKiralama.ViewModels grubuna (klasörüne) ait
+namespace AracKiralama.ViewModels
 {
-    public class CategoryModel : BaseModel                      // CategoryModel: sayfada gösterilen/formdan gelen veri. Id, IsActive, Created, Updated BaseModel'den gelir
+    public class CategoryModel : BaseModel
     {
-        [Display(Name = "Kategori Adı")]                        // Formda bu alanın etiketi "Kategori Adı" yazar
-        [Required(ErrorMessage = "Kategori Adı Giriniz!")]      // Zorunlu alan. Boş bırakılırsa "Kategori Adı Giriniz!" hatası çıkar
-        public string Name { get; set; } = "";                  // Ad
+        [Display(Name = "Kategori Adı")]
+        [Required(ErrorMessage = "Kategori Adı Giriniz!")]
+        public string Name { get; set; } = "";
 
-        [Display(Name = "Açıklama")]                            // Formda bu alanın etiketi "Açıklama" yazar
-        public string? Description { get; set; }                // Açıklama (? = boş bırakılabilir)
+        [Display(Name = "Açıklama")]
+        public string? Description { get; set; }
 
-        [Display(Name = "Araç Sayısı")]                         // Formda bu alanın etiketi "Araç Sayısı" yazar
-        public int CarCount { get; set; }                       // Araç sayısı (veritabanında yok, ekranda göstermek için hesaplanır)
+        [Display(Name = "Araç Sayısı")]
+        public int CarCount { get; set; }
     }
 }

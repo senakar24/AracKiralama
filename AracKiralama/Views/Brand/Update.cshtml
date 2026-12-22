@@ -1,35 +1,32 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: BrandModel *@
 @model BrandModel
-@* C# kod bloğu başlıyor *@
 @{
-    ViewData["Title"] = "Marka Düzenle";                    // Sayfa başlığı: "Marka Düzenle" (Layout'ta tarayıcı sekmesine yazılır)
+    ViewData["Title"] = "Marka Düzenle";
 }
 
-<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
-    <div class="col-md-5">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <div class="card shadow">                           @* Kart kutusu (gölgeli çerçeve) *@
-            <div class="card-header"><h5 class="m-0 font-weight-bold text-primary">Marka Düzenle</h5></div>  @* Kart başlığı: Marka Düzenle *@
-            <div class="card-body">                         @* Kartın içerik kısmı *@
-                <form asp-action="Update" method="post">    @* Form: "Kaydet"e basılınca [HttpPost] Update metoduna gönderilir *@
-                    <input type="hidden" asp-for="Id" />    @* Gizli kutu: kaydın Id'si forma gömülür, hangi kayıt olduğu bilinsin diye *@
-                    <div class="mb-3">                      @* Alt boşluklu bir form grubu *@
-                        <label asp-for="Name"></label>      @* ad etiketi ([Display] yazısı buraya gelir) *@
-                        <input class="form-control" asp-for="Name" />  @* ad kutusu. Yazılan değer model.Name alanına dolar *@
-                        <span class="text-danger" asp-validation-for="Name"></span>  @* ad hatalıysa kırmızı hata mesajı burada çıkar *@
+<div class="row">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header"><h5 class="m-0 font-weight-bold text-primary">Marka Düzenle</h5></div>
+            <div class="card-body">
+                <form asp-action="Update" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="mb-3">
+                        <label asp-for="Name"></label>
+                        <input class="form-control" asp-for="Name" />
+                        <span class="text-danger" asp-validation-for="Name"></span>
                     </div>
-                    <div class="mb-3">                      @* Alt boşluklu bir form grubu *@
-                        <input class="form-check-inline" asp-for="IsActive" />  @* Onay kutusu (bool olduğu için otomatik checkbox). İşaretliyse IsActive = true *@
-                        <label asp-for="IsActive"></label>  @* aktif etiketi ([Display] yazısı buraya gelir) *@
+                    <div class="mb-3">
+                        <input class="form-check-inline" asp-for="IsActive" />
+                        <label asp-for="IsActive"></label>
                     </div>
-                    <input type="submit" class="btn btn-primary" value="Kaydet" />  @* Formu gönderen buton *@
-                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>  @* "Vazgeç" linki: /Brand/Index adresine gider *@
+                    <input type="submit" class="btn btn-primary" value="Kaydet" />
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
                 </form>
             </div>
         </div>
     </div>
 </div>
 
-@* Bu sayfaya özel JavaScript. Layout'taki RenderSectionAsync("Scripts") yerine yerleşir *@
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />            @* Doğrulamayı tarayıcıda da yap: boş alan varsa sunucuya gitmeden uyarı çıkar *@
+    <partial name="_ValidationScriptsPartial" />
 }

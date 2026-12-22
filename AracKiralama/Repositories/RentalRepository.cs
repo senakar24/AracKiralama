@@ -1,47 +1,85 @@
-using AracKiralama.Models;                                      // Models klasöründeki sınıfları (tablolar) kullanacağım
-using Microsoft.EntityFrameworkCore;                            // EF Core (veritabanı aracı) buradan gelir
+﻿using AracKiralama.Models;
+using Microsoft.EntityFrameworkCore;
 
-namespace AracKiralama.Repositories                             // Bu dosya AracKiralama.Repositories grubuna (klasörüne) ait
+namespace AracKiralama.Repositories
 {
-    public class RentalRepository : GenericRepository<Rental>   // GenericRepository'nin bütün metotlarını (ekle, sil, listele...) Rental tablosu için miras al
+    public class RentalRepository : GenericRepository<Rental>
     {
-        public RentalRepository(AppDbContext context) : base(context)  // Yapıcı metot: veritabanı nesnesini üst sınıfa (GenericRepository) ilet
+        public RentalRepository(AppDbContext context) : base(context)
         {
         }
 
-        // Kiralamaları araç, marka, müşteri ve şube bilgileriyle birlikte getirir
-        public async Task<List<Rental>> GetAllWithDetailsAsync()  // Bütün kiralamaları araç, müşteri ve şubelerle birlikte getirir
+        public async Task<List<Rental>> GetAllWithDetailsAsync()
         {
-            return await _context.Rentals                       // Rentals tablosundan
-                .Include(r => r.Car).ThenInclude(c => c!.Brand)  // aracını getir, SONRA (ThenInclude) o aracın markasını da getir
-                .Include(r => r.User)                           // kiralayan müşteriyi getir
-                .Include(r => r.PickupLocation)                 // alış şubesini getir
-                .Include(r => r.ReturnLocation)                 // iade şubesini getir
-                .OrderByDescending(r => r.StartDate)            // en yeni tarih en üstte olacak şekilde sırala
-                .ToListAsync();                                 // Liste olarak ver
+            var rentals = await _context.Rentals.ToListAsync();
+            await _context.Brands.LoadAsync();
+            await _context.Cars.LoadAsync();
+            await _context.Locations.LoadAsync();
+            await _context.Users.LoadAsync();
+            await _context.Reviews.LoadAsync();
+            return rentals.OrderByDescending(r => r.StartDate).ToList();
         }
 
-        // PROJENİN FARKI: Çakışma kontrolü
-        // İki tarih aralığı çakışıyorsa: (mevcutBaşlangıç < yeniBitiş) VE (mevcutBitiş > yeniBaşlangıç)
-        // İptal edilen ve tamamlanan kiralamalar aracı meşgul etmez.
-        public bool IsCarAvailable(int carId, DateTime start, DateTime end, int excludeRentalId = 0)  // "Bu araç bu tarihlerde boş mu?" sorusuna true/false cevap verir
+        public async Task<Rental?> GetByCodeAsync(string code)
         {
-            var conflict = _context.Rentals.Any(r =>            // Şu koşulların HEPSİNE uyan en az bir kiralama var mı? (Any)
-                r.CarId == carId &&                             // aynı araç VE (&& = ve)
-                r.Id != excludeRentalId &&                      // güncellenen kiralamanın kendisi değil VE
-                r.Status != RentalStatus.Iptal &&               // iptal edilmemiş VE
-                r.Status != RentalStatus.Tamamlandi &&          // tamamlanmamış VE
-                r.StartDate < end &&                            // mevcut kiralama, yenisi bitmeden başlıyor VE
-                r.EndDate > start);                             // mevcut kiralama, yenisi başladıktan sonra bitiyor = TARİHLER ÇAKIŞIYOR
-
-            return !conflict;                                   // Çakışma YOKSA araç müsait (true). ! = tersi
+            return await _context.Rentals
+                .Include(r => r.Car).ThenInclude(c => c!.Brand)
+                .Include(r => r.User)
+                .Include(r => r.PickupLocation)
+                .Include(r => r.ReturnLocation)
+                .Include(r => r.Logs)
+                .FirstOrDefaultAsync(r => r.ReservationCode == code);
         }
 
-        // Gün sayısı: iade tarihi - alış tarihi (aynı gün iade = 1 gün sayılır)
-        public static int CalculateDays(DateTime start, DateTime end)  // Kaç gün kiralandığını hesaplar
+        public async Task<Rental?> GetDetailAsync(int id)
         {
-            var days = (end.Date - start.Date).Days;            // İki tarih arasındaki gün farkı
-            return days < 1 ? 1 : days;                         // 1'den küçükse 1, değilse kendisi (? : = kısa if)
+            return await _context.Rentals
+                .Include(r => r.Car).ThenInclude(c => c!.Brand)
+                .Include(r => r.Car).ThenInclude(c => c!.Category)
+                .Include(r => r.User)
+                .Include(r => r.PickupLocation)
+                .Include(r => r.ReturnLocation)
+                .Include(r => r.Logs)
+                .Include(r => r.Review)
+                .FirstOrDefaultAsync(r => r.Id == id);
+        }
+
+        public string NewReservationCode()
+        {
+            const string harfler = "ABCDEFGHJKLMNPRSTUVYZ23456789";
+            string code;
+            do
+            {
+                code = "DG" + new string(Enumerable.Range(0, 6).Select(_ => harfler[Random.Shared.Next(harfler.Length)]).ToArray());
+            }
+            while (_context.Rentals.Any(r => r.ReservationCode == code));
+            return code;
+        }
+
+        public bool IsCarAvailable(int carId, DateTime start, DateTime end, int excludeRentalId = 0)
+        {
+            var tomorrow = DateTime.Today.AddDays(1);
+            var conflict = _context.Rentals.Any(r =>
+                r.CarId == carId &&
+                r.Id != excludeRentalId &&
+                r.Status != RentalStatus.Iptal &&
+                r.Status != RentalStatus.Tamamlandi &&
+                r.StartDate < end &&
+                (r.EndDate > start ||
+                 (r.Status == RentalStatus.Kirada && r.EndDate < tomorrow && start < tomorrow)));
+
+            return !conflict;
+        }
+
+        public Rental? GetActiveRentalOfCar(int carId, int excludeRentalId = 0)
+        {
+            return _context.Rentals.FirstOrDefault(r => r.CarId == carId && r.Id != excludeRentalId && r.Status == RentalStatus.Kirada);
+        }
+
+        public static int CalculateDays(DateTime start, DateTime end)
+        {
+            var days = (end.Date - start.Date).Days;
+            return days < 1 ? 1 : days;
         }
     }
 }

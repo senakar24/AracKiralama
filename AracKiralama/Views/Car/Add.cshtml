@@ -1,27 +1,24 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: CarModel *@
 @model CarModel
-@* C# kod bloğu başlıyor *@
 @{
-    ViewData["Title"] = "Araç Ekle";                        // Sayfa başlığı: "Araç Ekle" (Layout'ta tarayıcı sekmesine yazılır)
+    ViewData["Title"] = "Araç Ekle";
 }
 
-<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
-    <div class="col-lg-7">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <div class="card shadow">                           @* Kart kutusu (gölgeli çerçeve) *@
-            <div class="card-header"><h5 class="m-0 font-weight-bold text-primary">Araç Ekle</h5></div>  @* Kart başlığı: Araç Ekle *@
-            <div class="card-body">                         @* Kartın içerik kısmı *@
-                <form asp-action="Add" method="post" enctype="multipart/form-data">  @* Form: "Kaydet"e basılınca [HttpPost] Add metoduna gönderilir *@
-                    <partial name="_CarForm" model="Model" />  @* _CarForm parça sayfasını (partial view) buraya ekle *@
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow">
+            <div class="card-header"><h5 class="m-0 font-weight-bold text-primary">Araç Ekle</h5></div>
+            <div class="card-body">
+                <form asp-action="Add" method="post" enctype="multipart/form-data">
+                    <partial name="_CarForm" model="Model" />
 
-                    <input type="submit" class="btn btn-primary" value="Kaydet" />  @* Formu gönderen buton *@
-                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>  @* "Vazgeç" linki: /Car/Index adresine gider *@
+                    <input type="submit" class="btn btn-primary" value="Kaydet" />
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
                 </form>
             </div>
         </div>
     </div>
 </div>
 
-@* Bu sayfaya özel JavaScript. Layout'taki RenderSectionAsync("Scripts") yerine yerleşir *@
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />            @* Doğrulamayı tarayıcıda da yap: boş alan varsa sunucuya gitmeden uyarı çıkar *@
+    <partial name="_ValidationScriptsPartial" />
 }

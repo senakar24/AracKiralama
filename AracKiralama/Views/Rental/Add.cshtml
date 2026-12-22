@@ -1,160 +1,202 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: RentalModel *@
-@model RentalModel
-@* C# kod bloğu başlıyor *@
+﻿@model RentalModel
+@using AracKiralama.Models
 @{
-    ViewData["Title"] = "Yeni Kiralama";                    // Sayfa başlığı: "Yeni Kiralama" (Layout'ta tarayıcı sekmesine yazılır)
-    // Personel (yönetici/çalışan) panel görünümünde, üye ise sitenin kendi görünümünde açılır
-    bool admin = User.IsInRole("Admin") || User.IsInRole("Calisan");  // Giriş yapan personel mi? (Yönetici ya da Çalışan)
-    Layout = admin ? "_LayoutAdmin" : "_LayoutSite";        // Personelse yönetim çerçevesi, müşteriyse vitrin çerçevesi kullan
+    ViewData["Title"] = "Yeni Kiralama";
+
+    bool admin = User.IsInRole("Admin") || User.IsInRole("Calisan");
+    Layout = admin ? "_LayoutAdmin" : "_LayoutSite";
 }
 
-<div class="@(admin ? "" : "container mt-4")">              @* Müşteriyse içeriği ortalı kutuya al *@
-@* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): !admin *@
+<div class="@(admin ? "" : "container mt-4")">
 @if (!admin)
 {
-    <a asp-controller="Home" asp-action="Index" class="small">&larr; Araçlara dön</a>  @* "&larr; Araçlara dön" linki: /Home/Index adresine gider *@
-    <h3 class="font-weight-bold text-gray-900 mt-2 mb-3">Araç Kirala</h3>  @* Başlık yazısı: Araç Kirala *@
+    <a asp-controller="Home" asp-action="Index" class="small">&larr; Araçlara dön</a>
+    <h3 class="font-weight-bold text-gray-900 mt-2 mb-3">Araç Kirala</h3>
 }
-<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
-    <!-- ============ Kiralama formu ============ -->
-    <div class="col-lg-7">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <div class="card shadow mb-4">                      @* Kart kutusu (gölgeli çerçeve) *@
-            <div class="card-header"><h5 class="m-0 font-weight-bold text-primary">Yeni Kiralama</h5></div>  @* Kart başlığı: Yeni Kiralama *@
-            <div class="card-body">                         @* Kartın içerik kısmı *@
-                <form asp-action="Add" method="post">       @* Form: "Kaydet"e basılınca [HttpPost] Add metoduna gönderilir *@
+<div class="row">
 
-                    @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): admin *@
+    <div class="col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header"><h5 class="m-0 font-weight-bold text-primary">Yeni Kiralama</h5></div>
+            <div class="card-body">
+                <form asp-action="Add" method="post">
+
                     @if (admin)
                     {
-                        <!-- Personel müşteriyi listeden seçer, üye kendi adına kiralar -->
-                        <div class="mb-3">                  @* Alt boşluklu bir form grubu *@
-                            <label asp-for="UserId"></label>  @* müşteri etiketi ([Display] yazısı buraya gelir) *@
-                            <select asp-for="UserId" class="form-control" asp-items="@ViewBag.Users">  @* müşteri açılır listesi. Seçenekler Controller'da doldurulan ViewBag.Users'den gelir *@
-                                <option value="0">-- Müşteri Seçiniz --</option>  @* Listenin ilk seçeneği (0 = müşteri seçilmedi) *@
+                        <div class="mb-3">
+                            <label asp-for="UserId"></label>
+                            <select asp-for="UserId" class="form-control" asp-items="@ViewBag.Users">
+                                <option value="0">-- Müşteri Seçiniz --</option>
                             </select>
                         </div>
                     }
 
-                    <div class="mb-3">                      @* Alt boşluklu bir form grubu *@
-                        <label asp-for="CarId"></label>     @* araç etiketi ([Display] yazısı buraya gelir) *@
-                        <select asp-for="CarId" class="form-control kontrol" asp-items="@ViewBag.Cars">  @* araç açılır listesi. Seçenekler Controller'da doldurulan ViewBag.Cars'den gelir *@
-                            <option value="">-- Araç Seçiniz --</option>  @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
+                    <div class="mb-3">
+                        <label asp-for="CarId"></label>
+                        <select asp-for="CarId" class="form-control kontrol" asp-items="@ViewBag.Cars">
+                            <option value="">-- Araç Seçiniz --</option>
                         </select>
-                        <span class="text-danger" asp-validation-for="CarId"></span>  @* araç hatalıysa kırmızı hata mesajı burada çıkar *@
+                        <span class="text-danger" asp-validation-for="CarId"></span>
                     </div>
 
-                    <div class="form-row">                  @* Yan yana form kutuları için satır *@
-                        <div class="col-md-6 mb-3">         @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                            <label asp-for="PickupLocationId"></label>  @* alış şubesi etiketi ([Display] yazısı buraya gelir) *@
-                            <select asp-for="PickupLocationId" class="form-control" asp-items="@ViewBag.Locations">  @* alış şubesi açılır listesi. Seçenekler Controller'da doldurulan ViewBag.Locations'den gelir *@
-                                <option value="0">-- Şube Seçiniz --</option>  @* Listenin ilk seçeneği (0 = seçilmedi) *@
+                    <div class="form-row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PickupLocationId"></label>
+                            <select asp-for="PickupLocationId" class="form-control kontrol" asp-items="@ViewBag.Locations">
+                                <option value="0">-- Şube Seçiniz --</option>
                             </select>
-                            <span class="text-danger" asp-validation-for="PickupLocationId"></span>  @* alış şubesi hatalıysa kırmızı hata mesajı burada çıkar *@
+                            <span class="text-danger" asp-validation-for="PickupLocationId"></span>
                         </div>
-                        <div class="col-md-6 mb-3">         @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                            <label asp-for="ReturnLocationId"></label>  @* iade şubesi etiketi ([Display] yazısı buraya gelir) *@
-                            <select asp-for="ReturnLocationId" class="form-control" asp-items="@ViewBag.Locations">  @* iade şubesi açılır listesi. Seçenekler Controller'da doldurulan ViewBag.Locations'den gelir *@
-                                <option value="0">-- Şube Seçiniz --</option>  @* Listenin ilk seçeneği (0 = seçilmedi) *@
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ReturnLocationId"></label>
+                            <select asp-for="ReturnLocationId" class="form-control kontrol" asp-items="@ViewBag.Locations">
+                                <option value="0">-- Şube Seçiniz --</option>
                             </select>
-                            <span class="text-danger" asp-validation-for="ReturnLocationId"></span>  @* iade şubesi hatalıysa kırmızı hata mesajı burada çıkar *@
+                            <span class="text-danger" asp-validation-for="ReturnLocationId"></span>
                         </div>
                     </div>
 
-                    <div class="form-row">                  @* Yan yana form kutuları için satır *@
-                        <div class="col-md-6 mb-3">         @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                            <label asp-for="StartDate"></label>  @* alış tarihi etiketi ([Display] yazısı buraya gelir) *@
-                            <input asp-for="StartDate" type="date" class="form-control kontrol" />  @* alış tarihi kutusu. Yazılan değer model.StartDate alanına dolar *@
+                    <div class="form-row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="StartDate"></label>
+                            <input asp-for="StartDate" type="date" class="form-control kontrol" />
                         </div>
-                        <div class="col-md-6 mb-3">         @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                            <label asp-for="EndDate"></label>  @* iade tarihi etiketi ([Display] yazısı buraya gelir) *@
-                            <input asp-for="EndDate" type="date" class="form-control kontrol" />  @* iade tarihi kutusu. Yazılan değer model.EndDate alanına dolar *@
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EndDate"></label>
+                            <input asp-for="EndDate" type="date" class="form-control kontrol" />
                         </div>
                     </div>
 
-                    <div class="mb-3">                      @* Alt boşluklu bir form grubu *@
-                        <label asp-for="Note"></label>      @* not etiketi ([Display] yazısı buraya gelir) *@
-                        <textarea asp-for="Note" class="form-control" rows="2" placeholder="Örn: Havalimanından teslim alınacak"></textarea>  @* Çok satırlı not kutusu *@
+                    <h6 class="font-weight-bold text-gray-800 mt-2"><i class="fas fa-plus-circle marka-ikon"></i> Ek Hizmetler <small class="text-gray-500">(günlük ücret)</small></h6>
+                    <label class="ek-hizmet">
+                        <input type="checkbox" asp-for="HasInsurance" class="kontrol" />
+                        <span><b>Mini Hasar Sigortası</b><br /><small class="text-gray-500">Küçük hasarlarda ödeme yapmazsınız</small></span>
+                        <span class="fiyat">@RentalExtras.InsurancePrice.ToString("N0") ₺</span>
+                    </label>
+                    <label class="ek-hizmet">
+                        <input type="checkbox" asp-for="HasExtraDriver" class="kontrol" />
+                        <span><b>Ek Sürücü</b><br /><small class="text-gray-500">Aracı ikinci bir kişi de kullanabilir</small></span>
+                        <span class="fiyat">@RentalExtras.ExtraDriverPrice.ToString("N0") ₺</span>
+                    </label>
+                    <label class="ek-hizmet">
+                        <input type="checkbox" asp-for="HasChildSeat" class="kontrol" />
+                        <span><b>Bebek / Çocuk Koltuğu</b><br /><small class="text-gray-500">0-36 kg arası çocuklar için</small></span>
+                        <span class="fiyat">@RentalExtras.ChildSeatPrice.ToString("N0") ₺</span>
+                    </label>
+                    <label class="ek-hizmet">
+                        <input type="checkbox" asp-for="HasNavigation" class="kontrol" />
+                        <span><b>Navigasyon</b><br /><small class="text-gray-500">Türkçe sesli yol tarifi</small></span>
+                        <span class="fiyat">@RentalExtras.NavigationPrice.ToString("N0") ₺</span>
+                    </label>
+
+                    <div class="mb-3 mt-3">
+                        <label asp-for="Note"></label>
+                        <textarea asp-for="Note" class="form-control" rows="2" placeholder="Örn: Havalimanından teslim alınacak"></textarea>
                     </div>
 
-                    <button type="submit" id="btnKaydet" class="btn btn-primary" disabled>  @* Formu gönderen buton *@
-                        @* Buton yazısı: personelse Kiralamayı Kaydet, müşteriyse Kiralama Talebi Gönder *@
+                    <button type="submit" id="btnKaydet" class="btn btn-primary" disabled>
                         @(admin ? "Kiralamayı Kaydet" : "Kiralama Talebi Gönder")
                     </button>
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>  @* "Vazgeç" linki: /Home/Index adresine gider *@
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- ============ AJAX sonucu burada gösterilir ============ -->
-    <div class="col-lg-5">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <div class="card shadow mb-4">                      @* Kart kutusu (gölgeli çerçeve) *@
-            <div class="card-header"><h6 class="m-0 font-weight-bold text-primary">Müsaitlik ve Fiyat</h6></div>  @* Kart başlığı: Müsaitlik ve Fiyat *@
-            <div class="card-body">                         @* Kartın içerik kısmı *@
-                <p id="bilgiYazisi" class="text-gray-500">Araç ve tarihleri seçtiğinizde müsaitlik otomatik kontrol edilir.</p>  @* Başlangıç bilgi yazısı (AJAX sonucu gelince gizlenir) *@
-                <div id="sonucKutusu" class="alert">        @* AJAX sonucunun gösterileceği kutu (yeşil ya da kırmızı olur) *@
-                    <div id="sonucMesaji"></div>            @* Sunucudan gelen mesaj buraya yazılır *@
-                    <div id="fiyatAlani" class="mt-2">      @* Fiyat alanı (müsaitse görünür) *@
-                        <small>Toplam Ücret</small>         @* Toplam Ücret yazısı *@
-                        <div class="fiyat-buyuk"><span id="toplamFiyat">0</span> ₺</div>  @* Toplam fiyat buraya yazılır *@
+    <div class="col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header"><h6 class="m-0 font-weight-bold text-primary">Müsaitlik ve Fiyat</h6></div>
+            <div class="card-body">
+                <p id="bilgiYazisi" class="text-gray-500">Araç ve tarihleri seçtiğinizde müsaitlik otomatik kontrol edilir.</p>
+                <div id="sonucKutusu" class="alert">
+                    <div id="sonucMesaji"></div>
+                    <div id="fiyatAlani" class="mt-2">
+
+                        <table class="w-100 small fiyat-dokum">
+                            <tr><td>Araç ücreti (<span id="gunSayisi">0</span> gün x <span id="gunlukFiyat">0</span> ₺)</td><td class="text-right"><span id="aracUcreti">0</span> ₺</td></tr>
+                            <tr><td>Ek hizmetler</td><td class="text-right"><span id="ekUcret">0</span> ₺</td></tr>
+                            <tr id="tekYonSatiri"><td>Farklı şubeye iade (tek yön)</td><td class="text-right"><span id="tekYon">0</span> ₺</td></tr>
+                            <tr id="indirimSatiri"><td>Uzun kiralama indirimi (%10)</td><td class="text-right">-<span id="indirim">0</span> ₺</td></tr>
+                        </table>
+                        <hr class="my-2" />
+                        <small>Toplam Ücret</small>
+                        <div class="fiyat-buyuk"><span id="toplamFiyat">0</span> ₺</div>
+                        <small class="d-block mt-1"><i class="fas fa-shield-alt"></i> Teslimde alınacak depozito: <b><span id="depozito">0</span> ₺</b> (iade edilir)</small>
+                        <small class="d-block"><i class="fas fa-road"></i> Toplam km hakkı: <b><span id="kmHakki">0</span> km</b> (aşımda km başı ücret)</small>
                     </div>
                 </div>
+                <p class="small text-gray-500 mb-1"><i class="fas fa-percent"></i> @RentalExtras.DiscountDays gün ve üzeri kiralamalarda araç ücretinden %10 indirim uygulanır.</p>
+                <p class="small text-gray-500 mb-1"><i class="fas fa-exchange-alt"></i> Aracı farklı şubeye bırakırsanız @RentalExtras.OneWayFee.ToString("N0") ₺ tek yön ücreti eklenir.</p>
+                <p class="small text-gray-500 mb-0"><i class="fas fa-gas-pump"></i> Yakıt politikası: aracı aldığınız seviyede iade edin. Eksik yakıt 1/8 depo başına @RentalFees.FuelPerEighth.ToString("N0") ₺ + @RentalFees.FuelServiceFee.ToString("N0") ₺ hizmet bedeli.</p>
             </div>
         </div>
     </div>
 </div>
 </div>
 
-@* Bu sayfaya özel JavaScript. Layout'taki RenderSectionAsync("Scripts") yerine yerleşir *@
 @section Scripts {
-    <script>                                                @* JavaScript kodu başlıyor *@
-        $(document).ready(function () {                     // Sayfa tamamen yüklenince içerideki kodu çalıştır
-
-            // Araç ya da tarihlerden biri değişince kontrol et
-            $(".kontrol").change(function () {              // kontrol sınıfı olan kutulardan (araç, tarihler) biri değişince
-                MusaitlikKontrol();                         // müsaitlik kontrolünü çalıştır
+    <script>
+        $(document).ready(function () {
+            $(".kontrol").change(function () {
+                MusaitlikKontrol();
             });
 
-            function MusaitlikKontrol() {                   // Müsaitlik kontrol fonksiyonu
-                var carId = $("#CarId").val();              // Seçilen aracın Id'sini al
-                var startDate = $("#StartDate").val();      // Alış tarihini al
-                var endDate = $("#EndDate").val();          // İade tarihini al
+            function MusaitlikKontrol() {
+                var carId = $("#CarId").val();
+                var startDate = $("#StartDate").val();
+                var endDate = $("#EndDate").val();
 
-                if (!carId || !startDate || !endDate) {     // Üçünden biri boşsa sunucuya gitme
-                    return;   // Alanlar boşsa sunucuya gitme
+                if (!carId || !startDate || !endDate) {
+                    return;
                 }
 
-                // AJAX: Sayfa yenilenmeden sunucuya soruyoruz
-                $.ajax({                                    // AJAX isteği: sayfa yenilenmeden sunucudan grafik verisini iste
-                    url: "/Rental/CheckAvailability",       // RentalController'daki CheckAvailability metoduna
-                    method: "GET",                          // GET isteği
-                    data: { carId: carId, startDate: startDate, endDate: endDate },  // Gönderilen bilgiler (metodun parametre adlarıyla aynı)
-                    success: function (result) {            // Sunucu cevap verince çalışır. result = gelen JSON
-                        $("#bilgiYazisi").hide();           // Başlangıç yazısını gizle
-                        $("#sonucKutusu").show();           // Sonuç kutusunu göster
-                        $("#sonucMesaji").html(result.message);  // Sunucudan gelen mesajı kutuya yaz
+                $.ajax({
+                    url: "/Rental/CheckAvailability",
+                    method: "GET",
+                    data: {
+                        carId: carId, startDate: startDate, endDate: endDate,
 
-                        if (result.status) {                // Araç müsaitse
-                            // Müsait: yeşil kutu, fiyatı göster, kaydet butonunu aç
-                            $("#sonucKutusu").removeClass("alert-danger").addClass("alert-success");  // Kutuyu yeşil yap
-                            $("#toplamFiyat").html(result.totalPrice.toLocaleString("tr-TR"));  // Toplam fiyatı Türkçe sayı biçiminde yaz (6.000)
-                            $("#fiyatAlani").show();        // Fiyat alanını göster
-                            $("#btnKaydet").prop("disabled", false);  // Kirala butonunu aç
-                        } else {                            // Değilse (dolu ya da tarih hatalı)
-                            // Dolu ya da hatalı: kırmızı kutu, kaydet butonunu kapat
-                            $("#sonucKutusu").removeClass("alert-success").addClass("alert-danger");  // Kutuyu kırmızı yap
-                            $("#fiyatAlani").hide();        // Fiyatı gizle
-                            $("#btnKaydet").prop("disabled", true);  // Kirala butonunu kapat (basılamaz)
+                        insurance: $("#HasInsurance").is(":checked"),
+                        extraDriver: $("#HasExtraDriver").is(":checked"),
+                        childSeat: $("#HasChildSeat").is(":checked"),
+                        navigation: $("#HasNavigation").is(":checked"),
+                        pickupId: $("#PickupLocationId").val() || 0,
+                        returnId: $("#ReturnLocationId").val() || 0
+                    },
+                    success: function (result) {
+                        $("#bilgiYazisi").hide();
+                        $("#sonucKutusu").show();
+                        $("#sonucMesaji").html(result.message);
+
+                        if (result.status) {
+                            $("#sonucKutusu").removeClass("alert-danger").addClass("alert-success");
+                            var tl = function (x) { return x.toLocaleString("tr-TR"); };
+                            $("#gunSayisi").text(result.days);
+                            $("#gunlukFiyat").text(tl(result.dailyPrice));
+                            $("#aracUcreti").text(tl(result.basePrice));
+                            $("#ekUcret").text(tl(result.extrasPrice));
+                            $("#indirim").text(tl(result.discount));
+                            $("#indirimSatiri").toggle(result.discount > 0);
+                            $("#tekYon").text(tl(result.oneWayFee));
+                            $("#tekYonSatiri").toggle(result.oneWayFee > 0);
+                            $("#kmHakki").text(tl(result.kmAllowance));
+                            $("#depozito").text(tl(result.deposit));
+                            $("#toplamFiyat").text(tl(result.totalPrice));
+                            $("#fiyatAlani").show();
+                            $("#btnKaydet").prop("disabled", false);
+                        } else {
+                            $("#sonucKutusu").removeClass("alert-success").addClass("alert-danger");
+                            $("#fiyatAlani").hide();
+                            $("#btnKaydet").prop("disabled", true);
                         }
                     },
-                    error: function () {                    // Sunucuya ulaşılamazsa çalışır
-                        $("#sonucMesaji").html("Sunucuya ulaşılamadı!");  // Sunucuya ulaşılamazsa hata yaz
+                    error: function () {
+                        $("#sonucMesaji").html("Sunucuya ulaşılamadı!");
                     }
                 });
             }
 
-            // Sayfa açıldığında (örneğin hata sonrası form geri geldiyse) bir kez kontrol et
-            MusaitlikKontrol();                             // müsaitlik kontrolünü çalıştır
+            MusaitlikKontrol();
         });
     </script>
 }

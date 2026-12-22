@@ -1,54 +1,86 @@
-using System.ComponentModel.DataAnnotations;                    // [Required], [Display] gibi doğrulama etiketleri buradan gelir
+﻿using System.ComponentModel.DataAnnotations;
 
-namespace AracKiralama.ViewModels                               // Bu dosya AracKiralama.ViewModels grubuna (klasörüne) ait
+namespace AracKiralama.ViewModels
 {
-    public class RentalModel : BaseModel                        // RentalModel: sayfada gösterilen/formdan gelen veri. Id, IsActive, Created, Updated BaseModel'den gelir
+    public class RentalModel : BaseModel
     {
-        [Display(Name = "Araç")]                                // Formda bu alanın etiketi "Araç" yazar
-        [Required(ErrorMessage = "Araç Seçiniz!")]              // Zorunlu alan. Boş bırakılırsa "Araç Seçiniz!" hatası çıkar
-        public int CarId { get; set; }                          // Hangi araç? (Cars tablosundaki Id)
+        [Display(Name = "Araç")]
+        [Required(ErrorMessage = "Araç Seçiniz!")]
+        public int CarId { get; set; }
 
-        [Display(Name = "Araç")]                                // Formda bu alanın etiketi "Araç" yazar
-        public string? CarName { get; set; }                    // Araç adı (Marka + Model), Controller'da doldurulur (? = boş bırakılabilir)
+        [Display(Name = "Araç")]
+        public string? CarName { get; set; }
 
-        [Display(Name = "Plaka")]                               // Formda bu alanın etiketi "Plaka" yazar
-        public string? Plate { get; set; }                      // Plaka (? = boş bırakılabilir)
+        [Display(Name = "Plaka")]
+        public string? Plate { get; set; }
 
-        [Display(Name = "Müşteri")]                             // Formda bu alanın etiketi "Müşteri" yazar
-        public int UserId { get; set; }                         // Hangi müşteri? (Users tablosundaki Id)
+        [Display(Name = "Müşteri")]
+        public int UserId { get; set; }
 
-        [Display(Name = "Müşteri")]                             // Formda bu alanın etiketi "Müşteri" yazar
-        public string? UserFullName { get; set; }               // Müşteri adı. AutoMapper Rental.User.FullName'den otomatik doldurur (? = boş bırakılabilir)
+        [Display(Name = "Müşteri")]
+        public string? UserFullName { get; set; }
 
-        [Display(Name = "Alış Yeri")]                           // Formda bu alanın etiketi "Alış Yeri" yazar
-        [Range(1, int.MaxValue, ErrorMessage = "Alış Yeri Seçiniz!")]  // Değer bu aralıkta olmalı (0 = seçilmedi demek, kabul edilmez)
-        public int PickupLocationId { get; set; }               // Aracın alınacağı şubenin Id'si
+        [Display(Name = "Alış Yeri")]
+        [Range(1, int.MaxValue, ErrorMessage = "Alış Yeri Seçiniz!")]
+        public int PickupLocationId { get; set; }
 
-        [Display(Name = "Alış Yeri")]                           // Formda bu alanın etiketi "Alış Yeri" yazar
-        public string? PickupLocationName { get; set; }         // Alış şubesi adı. AutoMapper otomatik doldurur (? = boş bırakılabilir)
+        [Display(Name = "Alış Yeri")]
+        public string? PickupLocationName { get; set; }
 
-        [Display(Name = "İade Yeri")]                           // Formda bu alanın etiketi "İade Yeri" yazar
-        [Range(1, int.MaxValue, ErrorMessage = "İade Yeri Seçiniz!")]  // Değer bu aralıkta olmalı (0 = seçilmedi demek, kabul edilmez)
-        public int ReturnLocationId { get; set; }               // Aracın teslim edileceği şubenin Id'si
+        [Display(Name = "İade Yeri")]
+        [Range(1, int.MaxValue, ErrorMessage = "İade Yeri Seçiniz!")]
+        public int ReturnLocationId { get; set; }
 
-        [Display(Name = "İade Yeri")]                           // Formda bu alanın etiketi "İade Yeri" yazar
-        public string? ReturnLocationName { get; set; }         // İade şubesi adı. AutoMapper otomatik doldurur (? = boş bırakılabilir)
+        [Display(Name = "İade Yeri")]
+        public string? ReturnLocationName { get; set; }
 
-        [Display(Name = "Alış Tarihi")]                         // Formda bu alanın etiketi "Alış Tarihi" yazar
-        [DataType(DataType.Date)]                               // Kutu tarih seçici olarak görünsün
-        public DateTime StartDate { get; set; } = DateTime.Today;  // Alış tarihi
+        [Display(Name = "Alış Tarihi")]
+        [DataType(DataType.Date)]
+        public DateTime StartDate { get; set; } = DateTime.Today;
 
-        [Display(Name = "İade Tarihi")]                         // Formda bu alanın etiketi "İade Tarihi" yazar
-        [DataType(DataType.Date)]                               // Kutu tarih seçici olarak görünsün
-        public DateTime EndDate { get; set; } = DateTime.Today.AddDays(1);  // İade tarihi
+        [Display(Name = "İade Tarihi")]
+        [DataType(DataType.Date)]
+        public DateTime EndDate { get; set; } = DateTime.Today.AddDays(1);
 
-        [Display(Name = "Toplam Ücret (₺)")]                    // Formda bu alanın etiketi "Toplam Ücret (₺)" yazar
-        public decimal TotalPrice { get; set; }                 // Toplam kira ücreti
+        [Display(Name = "Rezervasyon No")]
+        public string? ReservationCode { get; set; }
 
-        [Display(Name = "Durum")]                               // Formda bu alanın etiketi "Durum" yazar
-        public string? Status { get; set; }                     // Durum (Beklemede, Onaylandı, Tamamlandı, İptal) (? = boş bırakılabilir)
+        [Display(Name = "Mini Hasar Sigortası")]
+        public bool HasInsurance { get; set; }
 
-        [Display(Name = "Not")]                                 // Formda bu alanın etiketi "Not" yazar
-        public string? Note { get; set; }                       // Müşterinin notu (? = boş bırakılabilir)
+        [Display(Name = "Ek Sürücü")]
+        public bool HasExtraDriver { get; set; }
+
+        [Display(Name = "Bebek Koltuğu")]
+        public bool HasChildSeat { get; set; }
+
+        [Display(Name = "Navigasyon")]
+        public bool HasNavigation { get; set; }
+
+        [Display(Name = "Ek Hizmetler (₺)")]
+        public decimal ExtrasPrice { get; set; }
+
+        [Display(Name = "İndirim (₺)")]
+        public decimal DiscountAmount { get; set; }
+
+        [Display(Name = "Tek Yön Ücreti (₺)")]
+        public decimal OneWayFee { get; set; }
+
+        public DateTime? DeliveredAt { get; set; }
+        public string? DeliveredByName { get; set; }
+        public DateTime? ReturnedAt { get; set; }
+        public string? ReturnedByName { get; set; }
+        public decimal ExtraCharges { get; set; }
+        public bool HasReview { get; set; }
+        public List<AracKiralama.Models.RentalLog>? Logs { get; set; }
+
+        [Display(Name = "Toplam Ücret (₺)")]
+        public decimal TotalPrice { get; set; }
+
+        [Display(Name = "Durum")]
+        public string? Status { get; set; }
+
+        [Display(Name = "Not")]
+        public string? Note { get; set; }
     }
 }

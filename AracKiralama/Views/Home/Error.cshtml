@@ -1,17 +1,16 @@
-@* C# kod bloğu başlıyor *@
 @{
-    Layout = null;                                          // Bu sayfa ortak çerçeveyi (Layout) KULLANMASIN, kendi HTML'i var
+    Layout = null;
 }
-<!DOCTYPE html>                                             @* Bu bir HTML5 sayfasıdır *@
-<html lang="tr">                                            @* HTML sayfasının başlangıcı, dil Türkçe *@
-<head>                                                      @* Sayfanın görünmeyen ayarları (başlık, CSS) burada *@
-    <meta charset="utf-8">                                  @* Türkçe karakterler düzgün görünsün (UTF-8) *@
-    <title>Hata</title>                                     @* Tarayıcı sekmesinde yazan başlık *@
-    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">  @* Stil (CSS) dosyasını yükle: sb-admin-2.min.css *@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <title>Hata</title>
+    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">
 </head>
-<body class="p-5">                                          @* Sayfanın görünen kısmı burada başlar *@
-    <h1 class="text-danger">Bir hata oluştu</h1>            @* Başlık yazısı: Bir hata oluştu *@
-    <p>İşleminiz sırasında beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.</p>  @* Hata mesajı *@
-    <a href="/">Ana sayfaya dön</a>                         @* Ana sayfa linki *@
+<body class="p-5">
+    <h1 class="text-danger">Bir hata oluştu</h1>
+    <p>İşleminiz sırasında beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.</p>
+    <a href="/">Ana sayfaya dön</a>
 </body>
 </html>

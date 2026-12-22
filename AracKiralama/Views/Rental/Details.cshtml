@@ -1,0 +1,402 @@
+@model Rental
+@using AracKiralama.Controllers
+@{
+    ViewData["Title"] = "Kiralama " + Model.ReservationCode;
+    bool staff = ViewBag.IsStaff == true;
+    Layout = staff ? "_LayoutAdmin" : "_LayoutSite";
+
+    var car = Model.Car!;
+    int days = Math.Max(1, (Model.EndDate.Date - Model.StartDate.Date).Days);
+    decimal basePrice = Model.TotalPrice - Model.ExtrasPrice - Model.OneWayFee + Model.DiscountAmount;
+    var logs = (Model.Logs ?? new List<RentalLog>()).OrderBy(l => l.Created).ToList();
+    bool late = Model.Status == RentalStatus.Kirada && Model.EndDate.Date < DateTime.Today;
+
+    var steps = new[]
+    {
+        new { Title = "Talep", Icon = "fa-file-alt", Date = (DateTime?)Model.Created, By = Model.User?.FullName },
+        new { Title = "Onay", Icon = "fa-check", Date = Model.ApprovedAt, By = Model.ApprovedByName },
+        new { Title = "Teslim", Icon = "fa-key", Date = Model.DeliveredAt, By = Model.DeliveredByName },
+        new { Title = "İade", Icon = "fa-flag-checkered", Date = Model.ReturnedAt, By = Model.ReturnedByName }
+    };
+}
+
+<div class="@(staff ? "" : "container mt-4 mb-5")">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            @if (staff)
+            {
+                <a asp-action="Index" class="small">&larr; Kiralamalar</a>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Index" asp-fragment="kiralamalarim" class="small">&larr; Kiralamalarım</a>
+            }
+            <h4 class="font-weight-bold text-gray-900 mb-0 mt-1">
+                Rezervasyon <span class="rez-kodu">@Model.ReservationCode</span>
+                <partial name="_StatusBadge" model="@Model.Status" />
+            </h4>
+        </div>
+        <div class="mt-2">
+            <a asp-action="Contract" asp-route-id="@Model.Id" target="_blank" class="btn btn-outline-primary btn-sm"><i class="fas fa-print"></i> Sözleşme / Tutanak Yazdır</a>
+        </div>
+    </div>
+
+    @if (late)
+    {
+        <div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> İade tarihi geçti! Araç @((DateTime.Today - Model.EndDate.Date).Days) gündür gecikmede. Geç iade ücreti uygulanacak.</div>
+    }
+    @if (Model.Status == RentalStatus.Iptal)
+    {
+        <div class="alert alert-secondary">
+            <i class="fas fa-ban"></i> Bu rezervasyon <b>@Model.CancelledAt?.ToString("dd.MM.yyyy HH:mm")</b> tarihinde <b>@Model.CancelledByName</b> tarafından iptal edildi.
+            <br /><small>Sebep: @Model.CancelReason</small>
+        </div>
+    }
+
+    @if (Model.Status != RentalStatus.Iptal)
+    {
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="surec">
+                    @foreach (var st in steps)
+                    {
+                        <div class="surec-adim @(st.Date != null ? "tamam" : "")">
+                            <div class="surec-ikon"><i class="fas @st.Icon"></i></div>
+                            <div class="font-weight-bold">@st.Title</div>
+                            @if (st.Date != null)
+                            {
+                                <div class="small">@st.Date.Value.ToString("dd.MM.yyyy HH:mm")</div>
+                                <div class="small text-gray-600">@st.By</div>
+                            }
+                            else
+                            {
+                                <div class="small text-gray-500">Bekleniyor</div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+
+        <div class="col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-info-circle"></i> Kiralama Bilgileri</h6></div>
+                <div class="card-body">
+                    <div class="d-flex mb-3">
+                        <img src="~/carPhotos/@car.PhotoUrl" alt="@car.Model" style="width:140px;height:90px;object-fit:cover;border-radius:8px" class="mr-3" />
+                        <div>
+                            <h5 class="mb-0 text-gray-900">@car.Brand?.Name @car.Model</h5>
+                            <div class="small text-gray-600">@car.Plate · @car.Year · @car.FuelType · @car.Transmission</div>
+                            <div class="small text-gray-600">@car.Category?.Name</div>
+                        </div>
+                    </div>
+                    <table class="table table-sm small mb-0">
+                        <tr><th style="width:40%">Müşteri</th><td>@Model.User?.FullName <span class="text-gray-500">(@Model.User?.UserName)</span></td></tr>
+                        @if (staff)
+                        {
+                            <tr><th>Telefon / E-posta</th><td>@Model.User?.PhoneNumber · @Model.User?.Email</td></tr>
+                            <tr><th>TC / Ehliyet No</th><td>@Model.User?.TcNo · @Model.User?.LicenseNo</td></tr>
+                        }
+                        <tr><th>Alış</th><td>@Model.StartDate.ToString("dd.MM.yyyy") · @Model.PickupLocation?.Name</td></tr>
+                        <tr><th>İade</th><td>@Model.EndDate.ToString("dd.MM.yyyy") · @Model.ReturnLocation?.Name</td></tr>
+                        <tr><th>Süre</th><td>@days gün · km hakkı @((car.KmLimit * days).ToString("N0")) km (aşımda @car.ExtraKmPrice.ToString("N0") ₺/km)</td></tr>
+                        <tr>
+                            <th>Ek Hizmetler</th>
+                            <td>
+                                @if (Model.HasInsurance) { <span class="badge badge-light">Mini hasar sigortası</span> }
+                                @if (Model.HasExtraDriver) { <span class="badge badge-light">Ek sürücü</span> }
+                                @if (Model.HasChildSeat) { <span class="badge badge-light">Bebek koltuğu</span> }
+                                @if (Model.HasNavigation) { <span class="badge badge-light">Navigasyon</span> }
+                                @if (!Model.HasInsurance && !Model.HasExtraDriver && !Model.HasChildSeat && !Model.HasNavigation) { <span class="text-gray-500">Yok</span> }
+                            </td>
+                        </tr>
+                        @if (!string.IsNullOrEmpty(Model.Note))
+                        {
+                            <tr><th>Not</th><td>@Model.Note</td></tr>
+                        }
+                    </table>
+                </div>
+            </div>
+
+            @if (Model.DeliveredAt != null)
+            {
+                <div class="card shadow mb-4">
+                    <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-key"></i> Teslim Tutanağı</h6></div>
+                    <div class="card-body">
+                        <table class="table table-sm small mb-0">
+                            <tr><th style="width:40%">Teslim tarihi</th><td>@Model.DeliveredAt?.ToString("dd.MM.yyyy HH:mm")</td></tr>
+                            <tr><th>Teslim eden personel</th><td>@Model.DeliveredByName</td></tr>
+                            <tr><th>Kilometre</th><td>@Model.DeliveryKm?.ToString("N0") km</td></tr>
+                            <tr><th>Yakıt</th><td>@RentalFees.FuelText(Model.DeliveryFuel)</td></tr>
+                            <tr><th>Kontrol edilen ekipman</th><td>@(string.IsNullOrEmpty(Model.DeliveryChecklist) ? "-" : Model.DeliveryChecklist)</td></tr>
+                            <tr><th>Mevcut hasar / not</th><td>@(string.IsNullOrEmpty(Model.DeliveryNote) ? "Hasar yok" : Model.DeliveryNote)</td></tr>
+                        </table>
+                    </div>
+                </div>
+            }
+            @if (Model.ReturnedAt != null)
+            {
+                <div class="card shadow mb-4">
+                    <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-flag-checkered"></i> İade Tutanağı</h6></div>
+                    <div class="card-body">
+                        <table class="table table-sm small mb-0">
+                            <tr><th style="width:40%">İade tarihi</th><td>@Model.ReturnedAt?.ToString("dd.MM.yyyy HH:mm")</td></tr>
+                            <tr><th>Teslim alan personel</th><td>@Model.ReturnedByName</td></tr>
+                            <tr><th>Kilometre</th><td>@Model.ReturnKm?.ToString("N0") km <span class="text-gray-500">(@(((Model.ReturnKm ?? 0) - (Model.DeliveryKm ?? 0)).ToString("N0")) km yol)</span></td></tr>
+                            <tr><th>Yakıt</th><td>@RentalFees.FuelText(Model.ReturnFuel)</td></tr>
+                            <tr><th>İade notu</th><td>@(string.IsNullOrEmpty(Model.ReturnNote) ? "-" : Model.ReturnNote)</td></tr>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            <div class="card shadow mb-4">
+                <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-history"></i> İşlem Geçmişi</h6></div>
+                <div class="card-body">
+                    @if (logs.Count == 0)
+                    {
+                        <p class="text-gray-500 mb-0">Kayıt yok.</p>
+                    }
+                    <ul class="zaman-cizelgesi">
+                        @foreach (var log in logs)
+                        {
+                            <li>
+                                <div class="small text-gray-500">@log.Created.ToString("dd.MM.yyyy HH:mm")</div>
+                                <div class="font-weight-bold text-gray-900">@log.Action</div>
+                                <div class="small">@log.UserName <span class="text-gray-500">(@log.UserRole)</span></div>
+                                @if (!string.IsNullOrEmpty(log.Description))
+                                {
+                                    <div class="small text-gray-700">@log.Description</div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-receipt"></i> Ücret Dökümü</h6></div>
+                <div class="card-body">
+                    <table class="w-100 small fiyat-dokum">
+                        <tr><td>Araç ücreti (@days gün x @car.DailyPrice.ToString("N0") ₺)</td><td class="text-right">@basePrice.ToString("N0") ₺</td></tr>
+                        <tr><td>Ek hizmetler</td><td class="text-right">@Model.ExtrasPrice.ToString("N0") ₺</td></tr>
+                        @if (Model.OneWayFee > 0) { <tr><td>Tek yön ücreti</td><td class="text-right">@Model.OneWayFee.ToString("N0") ₺</td></tr> }
+                        @if (Model.DiscountAmount > 0) { <tr><td>Uzun kiralama indirimi</td><td class="text-right">-@Model.DiscountAmount.ToString("N0") ₺</td></tr> }
+                        <tr class="font-weight-bold"><td>Rezervasyon tutarı</td><td class="text-right">@Model.TotalPrice.ToString("N0") ₺</td></tr>
+                    </table>
+                    @if (Model.Status == RentalStatus.Tamamlandi)
+                    {
+                        decimal refund = Math.Max(0, car.Deposit - Model.ExtraCharges);
+                        decimal collect = Math.Max(0, Model.ExtraCharges - car.Deposit);
+                        <hr class="my-2" />
+                        <div class="small font-weight-bold mb-1">İade ek ücretleri</div>
+                        <table class="w-100 small fiyat-dokum">
+                            <tr><td>Km aşımı</td><td class="text-right">@Model.ExtraKmFee.ToString("N0") ₺</td></tr>
+                            <tr><td>Eksik yakıt</td><td class="text-right">@Model.FuelFee.ToString("N0") ₺</td></tr>
+                            <tr><td>Geç iade</td><td class="text-right">@Model.LateFee.ToString("N0") ₺</td></tr>
+                            <tr><td>Hasar</td><td class="text-right">@Model.DamageFee.ToString("N0") ₺</td></tr>
+                            <tr><td>Özel temizlik</td><td class="text-right">@Model.CleaningFee.ToString("N0") ₺</td></tr>
+                            <tr class="font-weight-bold"><td>Ek ücret toplamı</td><td class="text-right">@Model.ExtraCharges.ToString("N0") ₺</td></tr>
+                        </table>
+                        <hr class="my-2" />
+                        <small>Genel Toplam</small>
+                        <div class="fiyat-buyuk">@Model.GrandTotal.ToString("N0") ₺</div>
+                        <div class="small mt-1"><i class="fas fa-shield-alt"></i> Depozito @car.Deposit.ToString("N0") ₺ → iade edilen: <b>@refund.ToString("N0") ₺</b></div>
+                        @if (collect > 0)
+                        {
+                            <div class="small text-danger">Depozitoyu aşan @collect.ToString("N0") ₺ müşteriden tahsil edilir.</div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="small mt-2"><i class="fas fa-shield-alt"></i> Teslimde alınacak depozito: <b>@car.Deposit.ToString("N0") ₺</b> (iadede ek ücretler düşülüp geri ödenir)</div>
+                    }
+                </div>
+            </div>
+
+            @if (staff && Model.Status == RentalStatus.Beklemede)
+            {
+                <div class="card shadow mb-4">
+                    <div class="card-body">
+                        <form asp-action="ChangeStatus" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button name="status" value="Onaylandı" class="btn btn-success btn-block"><i class="fas fa-check"></i> Talebi Onayla</button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            @if (staff && Model.Status == RentalStatus.Onaylandi)
+            {
+                <div class="card shadow mb-4 border-left-primary">
+                    <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-key"></i> Aracı Müşteriye Teslim Et</h6></div>
+                    <div class="card-body">
+                        <form asp-action="Deliver" method="post" id="teslimFormu">
+                            <input type="hidden" name="Id" value="@Model.Id" />
+                            <div class="form-row">
+                                <div class="col-6 mb-2">
+                                    <label class="small font-weight-bold">Kilometre</label>
+                                    <input type="number" name="Km" value="@car.CurrentKm" min="@car.CurrentKm" class="form-control" required />
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <label class="small font-weight-bold">Yakıt</label>
+                                    <select name="Fuel" class="form-control">
+                                        @for (int f = 8; f >= 0; f--)
+                                        {
+                                            <option value="@f">@RentalFees.FuelText(f)</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <label class="small font-weight-bold">Ekipman kontrolü</label>
+                            <div class="mb-2">
+                                @for (int e = 0; e < RentalFees.Checklist.Length; e++)
+                                {
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" name="Checklist" value="@RentalFees.Checklist[e]" id="ekipman@(e)" checked />
+                                        <label class="custom-control-label small" for="ekipman@(e)">@RentalFees.Checklist[e]</label>
+                                    </div>
+                                }
+                            </div>
+                            <label class="small font-weight-bold">Mevcut çizik / hasar notu</label>
+                            <textarea name="Note" class="form-control mb-2" rows="2" placeholder="Örn: Sağ arka kapıda küçük çizik"></textarea>
+                            <p class="small text-gray-600 mb-2"><i class="fas fa-shield-alt"></i> Müşteriden @car.Deposit.ToString("N0") ₺ depozito alınız. Ehliyet: @Model.User?.LicenseNo</p>
+                            <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-key"></i> Teslim Et</button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            @if (staff && Model.Status == RentalStatus.Kirada)
+            {
+                <div class="card shadow mb-4 border-left-success">
+                    <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-flag-checkered"></i> Aracı İade Al</h6></div>
+                    <div class="card-body">
+                        <form asp-action="ReturnCar" method="post" id="iadeFormu">
+                            <input type="hidden" name="Id" value="@Model.Id" />
+                            <div class="form-row">
+                                <div class="col-6 mb-2">
+                                    <label class="small font-weight-bold">Kilometre</label>
+                                    <input type="number" name="Km" id="iadeKm" value="@(Model.DeliveryKm ?? car.CurrentKm)" min="@(Model.DeliveryKm ?? 0)" class="form-control iade-hesap" required />
+                                    <small class="text-gray-500">Teslimde: @Model.DeliveryKm?.ToString("N0")</small>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <label class="small font-weight-bold">Yakıt</label>
+                                    <select name="Fuel" id="iadeYakit" class="form-control iade-hesap">
+                                        @for (int f = 8; f >= 0; f--)
+                                        {
+                                            if (f == (Model.DeliveryFuel ?? 8))
+                                            {
+                                                <option value="@f" selected>@RentalFees.FuelText(f)</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@f">@RentalFees.FuelText(f)</option>
+                                            }
+                                        }
+                                    </select>
+                                    <small class="text-gray-500">Teslimde: @RentalFees.FuelText(Model.DeliveryFuel)</small>
+                                </div>
+                            </div>
+                            <label class="small font-weight-bold">Hasar bedeli (₺)</label>
+                            <input type="number" name="DamageFee" id="iadeHasar" value="0" min="0" step="50" class="form-control mb-1 iade-hesap" />
+                            @if (Model.HasInsurance)
+                            {
+                                <small class="text-success d-block mb-2"><i class="fas fa-car-crash"></i> Mini hasar sigortası var: müşteri en fazla @RentalFees.InsuranceDeductible.ToString("N0") ₺ öder.</small>
+                            }
+                            <div class="custom-control custom-checkbox mb-2">
+                                <input type="checkbox" class="custom-control-input iade-hesap" name="Cleaning" value="true" id="iadeTemizlik" />
+                                <label class="custom-control-label small" for="iadeTemizlik">Özel temizlik gerekli (+@RentalFees.CleaningFee.ToString("N0") ₺)</label>
+                            </div>
+                            <label class="small font-weight-bold">İade notu</label>
+                            <textarea name="Note" class="form-control mb-2" rows="2" placeholder="Örn: Yeni hasar yok"></textarea>
+
+                            <div class="alert alert-light small mb-2" id="iadeOnizleme">Hesaplanıyor...</div>
+                            <button type="submit" class="btn btn-success btn-block"><i class="fas fa-flag-checkered"></i> İade Al ve Kiralamayı Kapat</button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            @if (staff && (Model.Status == RentalStatus.Beklemede || Model.Status == RentalStatus.Onaylandi))
+            {
+                <div class="card shadow mb-4">
+                    <div class="card-body">
+                        <form asp-action="ChangeStatus" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="status" value="İptal" />
+                            <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="İptal sebebi (örn: Müşteri gelmedi)" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm btn-block"><i class="fas fa-times"></i> Rezervasyonu İptal Et</button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            @if (!staff && RentalController.CanCustomerCancel(Model))
+            {
+                <div class="card shadow mb-4">
+                    <div class="card-body">
+                        <form asp-action="Cancel" method="post" onsubmit="return confirm('Rezervasyon iptal edilsin mi?');">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="İptal sebebi (isteğe bağlı)" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm btn-block"><i class="fas fa-times"></i> Ücretsiz İptal Et</button>
+                        </form>
+                        <small class="text-gray-500">Alış gününden önceki güne kadar ücretsiz iptal.</small>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Review != null)
+            {
+                <div class="card shadow mb-4">
+                    <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-star"></i> Müşteri Değerlendirmesi</h6></div>
+                    <div class="card-body">
+                        <div class="yildizlar">@for (int i = 1; i <= 5; i++) { <i class="@(i <= Model.Review.Rating ? "fas" : "far") fa-star"></i> }</div>
+                        <p class="small mb-0 mt-1">@Model.Review.Comment</p>
+                    </div>
+                </div>
+            }
+            else if (!staff && Model.Status == RentalStatus.Tamamlandi)
+            {
+                <a asp-action="Review" asp-route-id="@Model.Id" class="btn btn-warning btn-block mb-4"><i class="fas fa-star"></i> Aracı Değerlendir</a>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+        <script>
+
+            function IadeHesapla() {
+                $.get("/Rental/ReturnPreview", {
+                    id: @Model.Id,
+                    km: $("#iadeKm").val() || 0,
+                    fuel: $("#iadeYakit").val(),
+                    damage: $("#iadeHasar").val() || 0,
+                    cleaning: $("#iadeTemizlik").is(":checked")
+                }, function (r) {
+                    var tl = function (x) { return x.toLocaleString("tr-TR"); };
+                    var h = "<b>Yol:</b> " + tl(r.drivenKm) + " km (hak " + tl(r.allowedKm) + " km)<br/>" +
+                        "Km aşımı: " + tl(r.extraKm) + " km → " + tl(r.extraKmFee) + " ₺<br/>" +
+                        "Eksik yakıt: " + r.missingFuel + "/8 → " + tl(r.fuelFee) + " ₺<br/>" +
+                        "Geç iade: " + r.lateDays + " gün → " + tl(r.lateFee) + " ₺<br/>" +
+                        "Hasar: " + tl(r.damageFee) + " ₺" + (r.insuranceCovered > 0 ? " (sigorta karşıladı: " + tl(r.insuranceCovered) + " ₺)" : "") + "<br/>" +
+                        "Temizlik: " + tl(r.cleaningFee) + " ₺<hr class='my-1'/>" +
+                        "<b>Ek ücret: " + tl(r.total) + " ₺</b><br/>" +
+                        "Depozito iadesi: <b>" + tl(r.depositRefund) + " ₺</b>" +
+                        (r.collectFromCustomer > 0 ? "<br/><span class='text-danger'>Müşteriden alınacak: " + tl(r.collectFromCustomer) + " ₺</span>" : "");
+                    $("#iadeOnizleme").html(h);
+                });
+            }
+            if ($("#iadeFormu").length) {
+                $(".iade-hesap").on("change keyup", IadeHesapla);
+                IadeHesapla();
+            }
+        </script>
+}

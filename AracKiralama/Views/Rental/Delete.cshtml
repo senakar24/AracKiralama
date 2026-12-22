@@ -1,28 +1,26 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: RentalModel *@
 @model RentalModel
-@* C# kod bloğu başlıyor *@
 @{
-    ViewData["Title"] = "Kiralama Sil";                     // Sayfa başlığı: "Kiralama Sil" (Layout'ta tarayıcı sekmesine yazılır)
+    ViewData["Title"] = "Kiralama Sil";
 }
 
-<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
-    <div class="col-md-6">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <div class="card shadow">                           @* Kart kutusu (gölgeli çerçeve) *@
-            <div class="card-header"><h5 class="m-0 font-weight-bold text-danger">Kiralama Sil</h5></div>  @* Kart başlığı: Kiralama Sil (kırmızı) *@
-            <div class="card-body">                         @* Kartın içerik kısmı *@
-                <table class="table table-sm">              @* Tablo *@
-                    <tr><th>Müşteri</th><td>@Model.UserFullName</td></tr>  @* Müşteri satırı *@
-                    <tr><th>Araç</th><td>@Model.CarName (@Model.Plate)</td></tr>  @* Araç satırı *@
-                    <tr><th>Şube</th><td>@Model.PickupLocationName → @Model.ReturnLocationName</td></tr>  @* Alış → iade şubesi satırı *@
-                    <tr><th>Tarih</th><td>@Model.StartDate.ToString("dd.MM.yyyy") - @Model.EndDate.ToString("dd.MM.yyyy")</td></tr>  @* Tarih satırı (gün.ay.yıl biçiminde) *@
-                    <tr><th>Tutar</th><td>@Model.TotalPrice.ToString("N0") ₺</td></tr>  @* Tutar satırı *@
-                    <tr><th>Durum</th><td><partial name="_StatusBadge" model="@(Model.Status ?? "")" /></td></tr>  @* Durum satırı (renkli rozet) *@
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header"><h5 class="m-0 font-weight-bold text-danger">Kiralama Sil</h5></div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><th>Müşteri</th><td>@Model.UserFullName</td></tr>
+                    <tr><th>Araç</th><td>@Model.CarName (@Model.Plate)</td></tr>
+                    <tr><th>Şube</th><td>@Model.PickupLocationName → @Model.ReturnLocationName</td></tr>
+                    <tr><th>Tarih</th><td>@Model.StartDate.ToString("dd.MM.yyyy") - @Model.EndDate.ToString("dd.MM.yyyy")</td></tr>
+                    <tr><th>Tutar</th><td>@Model.TotalPrice.ToString("N0") ₺</td></tr>
+                    <tr><th>Durum</th><td><partial name="_StatusBadge" model="@(Model.Status ?? "")" /></td></tr>
                 </table>
-                <div class="alert alert-danger">Bu kiralama kaydı kalıcı olarak silinecektir. Onaylıyor musunuz?</div>  @* Uyarı ve onay sorusu *@
-                <form asp-action="Delete" method="post">    @* Form: "Kaydet"e basılınca [HttpPost] Delete metoduna gönderilir *@
-                    <input type="hidden" asp-for="Id" />    @* Gizli kutu: kaydın Id'si forma gömülür, hangi kayıt olduğu bilinsin diye *@
-                    <input type="submit" class="btn btn-danger" value="Sil" />  @* Formu gönderen buton *@
-                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>  @* "Vazgeç" linki: /Rental/Index adresine gider *@
+                <div class="alert alert-danger">Bu kiralama kaydı kalıcı olarak silinecektir. Onaylıyor musunuz?</div>
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="submit" class="btn btn-danger" value="Sil" />
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
                 </form>
             </div>
         </div>

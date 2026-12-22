@@ -1,0 +1,33 @@
+@model ReviewModel
+@{
+    ViewData["Title"] = "Değerlendirme";
+    Layout = "_LayoutSite";
+    var rental = (Rental)ViewBag.Rental;
+}
+<div class="container mt-4 mb-5" style="max-width:640px">
+    <a asp-controller="Home" asp-action="Index" asp-fragment="kiralamalarim" class="small">&larr; Kiralamalarım</a>
+    <div class="card shadow mt-2">
+        <div class="card-header"><h5 class="m-0 font-weight-bold text-primary"><i class="fas fa-star"></i> Kiralamanızı Değerlendirin</h5></div>
+        <div class="card-body">
+            <p class="mb-3"><b>@rental.Car?.Brand?.Name @rental.Car?.Model</b> · @rental.StartDate.ToString("dd.MM.yyyy") - @rental.EndDate.ToString("dd.MM.yyyy") · <span class="rez-kodu">@rental.ReservationCode</span></p>
+            <form asp-action="Review" method="post">
+                <input type="hidden" asp-for="RentalId" />
+                <label class="font-weight-bold">Puanınız</label>
+                <div class="yildiz-sec mb-2">
+                    @for (int i = 5; i >= 1; i--)
+                    {
+                        <input type="radio" name="Rating" value="@i" id="puan@(i)" checked="@(Model.Rating == i)" />
+                        <label for="puan@(i)" title="@i yıldız"><i class="fas fa-star"></i></label>
+                    }
+                </div>
+                <span class="text-danger" asp-validation-for="Rating"></span>
+                <div class="mb-3">
+                    <label asp-for="Comment" class="font-weight-bold"></label>
+                    <textarea asp-for="Comment" class="form-control" rows="4" placeholder="Araç temiz miydi, teslim süreci nasıldı?"></textarea>
+                    <span class="text-danger" asp-validation-for="Comment"></span>
+                </div>
+                <button type="submit" class="btn btn-primary">Gönder</button>
+            </form>
+        </div>
+    </div>
+</div>

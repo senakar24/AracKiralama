@@ -1,22 +1,23 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: string *@
-@model string
-@* Kiralama durumunu renkli rozet olarak gösterir *@
-@* Değere göre farklı rozet göster (switch = çoklu if) *@
+﻿@model string
+
 @switch (Model)
 {
-    case "Beklemede":                                       // Durum "Beklemede" ise:
-        <span class="badge badge-warning"><i class="fas fa-hourglass-half"></i> Beklemede</span>  @* Sarı Beklemede rozeti *@
-        break;                                              // switch'ten çık
-    case "Onaylandı":                                       // Durum "Onaylandı" ise:
-        <span class="badge badge-primary"><i class="fas fa-check"></i> Onaylandı</span>  @* Mavi Onaylandı rozeti *@
-        break;                                              // switch'ten çık
-    case "Tamamlandı":                                      // Durum "Tamamlandı" ise:
-        <span class="badge badge-success"><i class="fas fa-flag-checkered"></i> Tamamlandı</span>  @* Yeşil Tamamlandı rozeti *@
-        break;                                              // switch'ten çık
-    case "İptal":                                           // Durum "İptal" ise:
-        <span class="badge badge-secondary"><i class="fas fa-times"></i> İptal</span>  @* Gri İptal rozeti *@
-        break;                                              // switch'ten çık
-    default:                                                // Hiçbiri değilse:
-        <span class="badge badge-light">@Model</span>       @* Bilinmeyen durumu düz yaz *@
-        break;                                              // switch'ten çık
+    case "Beklemede":
+        <span class="badge badge-warning"><i class="fas fa-hourglass-half"></i> Beklemede</span>
+        break;
+    case "Onaylandı":
+        <span class="badge badge-primary"><i class="fas fa-check"></i> Onaylandı</span>
+        break;
+    case "Kirada":
+        <span class="badge badge-info"><i class="fas fa-car-side"></i> Kirada</span>
+        break;
+    case "Tamamlandı":
+        <span class="badge badge-success"><i class="fas fa-flag-checkered"></i> Tamamlandı</span>
+        break;
+    case "İptal":
+        <span class="badge badge-secondary"><i class="fas fa-times"></i> İptal</span>
+        break;
+    default:
+        <span class="badge badge-light">@Model</span>
+        break;
 }

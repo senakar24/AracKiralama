@@ -1,85 +1,83 @@
-@* C# kod bloğu başlıyor *@
 @{
-    Layout = null;                                          // Bu sayfa ortak çerçeveyi (Layout) KULLANMASIN, kendi HTML'i var
+    Layout = null;
 }
-@* Bu sayfaya Controller'dan gelen veri tipi: RegisterModel *@
 @model RegisterModel
 
-<!DOCTYPE html>                                             @* Bu bir HTML5 sayfasıdır *@
-<html lang="tr">                                            @* HTML sayfasının başlangıcı, dil Türkçe *@
-<head>                                                      @* Sayfanın görünmeyen ayarları (başlık, CSS) burada *@
-    <meta charset="utf-8">                                  @* Türkçe karakterler düzgün görünsün (UTF-8) *@
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">  @* Telefonda da düzgün görünsün (mobil uyum) *@
-    <title>Yeni Kayıt - DriveGo</title>                     @* Tarayıcı sekmesinde yazan başlık *@
-    <link rel="icon" type="image/png" href="~/img/favicon.png">  @* Tarayıcı sekmesindeki küçük logo *@
-    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">  @* Stil (CSS) dosyasını yükle: all.min.css *@
-    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">  @* Stil (CSS) dosyasını yükle: css *@
-    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">  @* Stil (CSS) dosyasını yükle: sb-admin-2.min.css *@
-    <link href="~/css/site.css" rel="stylesheet">           @* Stil (CSS) dosyasını yükle: site.css *@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Yeni Kayıt - DriveGo</title>
+    <link rel="icon" type="image/png" href="~/img/favicon.png">
+    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
+    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/css/site.css" rel="stylesheet">
 </head>
 
-<body class="bg-gradient-primary">                          @* Sayfanın görünen kısmı burada başlar *@
-    <div class="container">                                 @* Sayfa içeriğini ortalayan kapsayıcı *@
-        <div class="row justify-content-center">            @* Satır (Bootstrap ızgara sistemi) *@
-            <div class="col-xl-6 col-lg-7 col-md-9">        @* Sütun (genişliği sınıf adındaki sayıya göre) *@
+<body class="bg-gradient-primary">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-6 col-lg-7 col-md-9">
 
-                <div class="card o-hidden border-0 shadow-lg my-5">  @* Kart kutusu (gölgeli çerçeve) *@
-                    <div class="card-body p-5">             @* Kartın içerik kısmı *@
-                        <div class="text-center mb-4">      @* İçeriği ortala *@
-                            <a asp-action="Index"><img src="~/img/logo.png" alt="DriveGo Araç Kiralama" class="img-fluid logo-tam mb-2" /></a>  @* Link: /Home/Index adresine gider *@
-                            <h1 class="h4 text-gray-900">Yeni Üyelik</h1>  @* Başlık yazısı: Yeni Üyelik *@
+                <div class="card o-hidden border-0 shadow-lg my-5">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <a asp-action="Index"><img src="~/img/logo.png" alt="DriveGo Araç Kiralama" class="img-fluid logo-tam mb-2" /></a>
+                            <h1 class="h4 text-gray-900">Yeni Üyelik</h1>
                         </div>
 
-                        <form class="user" asp-action="Register" method="post" enctype="multipart/form-data">  @* Form: "Kaydet"e basılınca [HttpPost] Register metoduna gönderilir *@
-                            <div class="form-group row">    @* Satır (Bootstrap ızgara sistemi) *@
-                                <div class="col-sm-6 mb-3 mb-sm-0">  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                                    <input class="form-control form-control-user" asp-for="FullName" placeholder="Adı Soyadı">  @* ad soyad kutusu. Yazılan değer model.FullName alanına dolar *@
-                                    <span class="text-danger small" asp-validation-for="FullName"></span>  @* ad soyad hatalıysa kırmızı hata mesajı burada çıkar *@
+                        <form class="user" asp-action="Register" method="post" enctype="multipart/form-data">
+                            <div class="form-group row">
+                                <div class="col-sm-6 mb-3 mb-sm-0">
+                                    <input class="form-control form-control-user" asp-for="FullName" placeholder="Adı Soyadı">
+                                    <span class="text-danger small" asp-validation-for="FullName"></span>
                                 </div>
-                                <div class="col-sm-6">      @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                                    <input class="form-control form-control-user" asp-for="UserName" placeholder="Kullanıcı Adı">  @* kullanıcı adı kutusu. Yazılan değer model.UserName alanına dolar *@
-                                    <span class="text-danger small" asp-validation-for="UserName"></span>  @* kullanıcı adı hatalıysa kırmızı hata mesajı burada çıkar *@
-                                </div>
-                            </div>
-                            <div class="form-group row">    @* Satır (Bootstrap ızgara sistemi) *@
-                                <div class="col-sm-6 mb-3 mb-sm-0">  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                                    <input class="form-control form-control-user" asp-for="Email" placeholder="E-Posta">  @* e-posta kutusu. Yazılan değer model.Email alanına dolar *@
-                                    <span class="text-danger small" asp-validation-for="Email"></span>  @* e-posta hatalıysa kırmızı hata mesajı burada çıkar *@
-                                </div>
-                                <div class="col-sm-6">      @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                                    <input class="form-control form-control-user" asp-for="Phone" placeholder="Telefon">  @* telefon kutusu. Yazılan değer model.Phone alanına dolar *@
-                                    <span class="text-danger small" asp-validation-for="Phone"></span>  @* telefon hatalıysa kırmızı hata mesajı burada çıkar *@
+                                <div class="col-sm-6">
+                                    <input class="form-control form-control-user" asp-for="UserName" placeholder="Kullanıcı Adı">
+                                    <span class="text-danger small" asp-validation-for="UserName"></span>
                                 </div>
                             </div>
-                            <div class="form-group row">    @* Satır (Bootstrap ızgara sistemi) *@
-                                <div class="col-sm-6 mb-3 mb-sm-0">  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                                    <input class="form-control form-control-user" asp-for="TcNo" placeholder="TC Kimlik No" maxlength="11">  @* TC No kutusu. Yazılan değer model.TcNo alanına dolar *@
-                                    <span class="text-danger small" asp-validation-for="TcNo"></span>  @* TC No hatalıysa kırmızı hata mesajı burada çıkar *@
+                            <div class="form-group row">
+                                <div class="col-sm-6 mb-3 mb-sm-0">
+                                    <input class="form-control form-control-user" asp-for="Email" placeholder="E-Posta">
+                                    <span class="text-danger small" asp-validation-for="Email"></span>
                                 </div>
-                                <div class="col-sm-6">      @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                                    <input class="form-control form-control-user" asp-for="LicenseNo" placeholder="Ehliyet No">  @* ehliyet no kutusu. Yazılan değer model.LicenseNo alanına dolar *@
-                                    <span class="text-danger small" asp-validation-for="LicenseNo"></span>  @* ehliyet no hatalıysa kırmızı hata mesajı burada çıkar *@
-                                </div>
-                            </div>
-                            <div class="form-group row">    @* Satır (Bootstrap ızgara sistemi) *@
-                                <div class="col-sm-6 mb-3 mb-sm-0">  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                                    <input type="password" class="form-control form-control-user" asp-for="Password" placeholder="Parola">  @* parola kutusu. Yazılan değer model.Password alanına dolar *@
-                                    <span class="text-danger small" asp-validation-for="Password"></span>  @* parola hatalıysa kırmızı hata mesajı burada çıkar *@
-                                </div>
-                                <div class="col-sm-6">      @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                                    <input type="password" class="form-control form-control-user" asp-for="PasswordConfirm" placeholder="Parola Tekrar">  @* parola tekrarı kutusu. Yazılan değer model.PasswordConfirm alanına dolar *@
-                                    <span class="text-danger small" asp-validation-for="PasswordConfirm"></span>  @* parola tekrarı hatalıysa kırmızı hata mesajı burada çıkar *@
+                                <div class="col-sm-6">
+                                    <input class="form-control form-control-user" asp-for="Phone" placeholder="Telefon">
+                                    <span class="text-danger small" asp-validation-for="Phone"></span>
                                 </div>
                             </div>
-                            <div class="form-group">        @* Bir form grubu (etiket + kutu) *@
-                                <label class="small text-gray-600 ml-2" asp-for="PhotoFile"></label>  @* fotoğraf etiketi ([Display] yazısı buraya gelir) *@
-                                <input class="form-control" asp-for="PhotoFile" accept="image/*">  @* Dosya seçme kutusu (fotoğraf yüklemek için) *@
+                            <div class="form-group row">
+                                <div class="col-sm-6 mb-3 mb-sm-0">
+                                    <input class="form-control form-control-user" asp-for="TcNo" placeholder="TC Kimlik No" maxlength="11">
+                                    <span class="text-danger small" asp-validation-for="TcNo"></span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <input class="form-control form-control-user" asp-for="LicenseNo" placeholder="Ehliyet No">
+                                    <span class="text-danger small" asp-validation-for="LicenseNo"></span>
+                                </div>
                             </div>
-                            <input type="submit" class="btn btn-primary btn-user btn-block" value="Kayıt Ol" />  @* Formu gönderen buton *@
+                            <div class="form-group row">
+                                <div class="col-sm-6 mb-3 mb-sm-0">
+                                    <input type="password" class="form-control form-control-user" asp-for="Password" placeholder="Parola">
+                                    <span class="text-danger small" asp-validation-for="Password"></span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <input type="password" class="form-control form-control-user" asp-for="PasswordConfirm" placeholder="Parola Tekrar">
+                                    <span class="text-danger small" asp-validation-for="PasswordConfirm"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="small text-gray-600 ml-2" asp-for="PhotoFile"></label>
+                                <input class="form-control" asp-for="PhotoFile" accept="image/*">
+                            </div>
+                            <input type="submit" class="btn btn-primary btn-user btn-block" value="Kayıt Ol" />
                         </form>
-                        <hr>                                @* Yatay çizgi *@
-                        <div class="text-center">           @* İçeriği ortala *@
-                            <a class="small" asp-action="Login">Zaten üye misiniz? Oturum açın</a>  @* "Zaten üye misiniz? Oturum açın" linki: /Home/Login adresine gider *@
+                        <hr>
+                        <div class="text-center">
+                            <a class="small" asp-action="Login">Zaten üye misiniz? Oturum açın</a>
                         </div>
                     </div>
                 </div>
@@ -88,10 +86,9 @@
         </div>
     </div>
 
-    <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>  @* JavaScript dosyasını yükle: jquery.min.js *@
-    <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>  @* JavaScript dosyasını yükle: bootstrap.bundle.min.js *@
-    <script src="~/sbadmin/js/sb-admin-2.min.js"></script>  @* JavaScript dosyasını yükle: sb-admin-2.min.js *@
-    @* Controller'da _notyf ile oluşturulan bildirimleri burada göster *@
+    <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>
+    <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/sbadmin/js/sb-admin-2.min.js"></script>
     @await Component.InvokeAsync("Notyf")
 </body>
 </html>

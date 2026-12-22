@@ -1,124 +1,122 @@
-using AracKiralama.Models;                                      // Models klasöründeki sınıfları (tablolar) kullanacağım
-using AracKiralama.Repositories;                                // Repositories klasöründeki sınıfları kullanacağım
-using AracKiralama.ViewModels;                                  // ViewModels klasöründeki sınıfları kullanacağım
-using AspNetCoreHero.ToastNotification.Abstractions;            // Bildirim servisi (INotyfService) buradan gelir
-using AutoMapper;                                               // AutoMapper paketini kullanacağım
-using Microsoft.AspNetCore.Authorization;                       // [Authorize] yetki etiketi buradan gelir
-using Microsoft.AspNetCore.Mvc;                                 // Controller, View, IActionResult buradan gelir
+using AracKiralama.Models;
+using AracKiralama.Repositories;
+using AracKiralama.ViewModels;
+using AspNetCoreHero.ToastNotification.Abstractions;
+using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
-namespace AracKiralama.Controllers                              // Bu dosya AracKiralama.Controllers grubuna (klasörüne) ait
+namespace AracKiralama.Controllers
 {
-    // Araç kategorileri (Ekonomik, SUV ...). Sadece Admin.
-    [Authorize(Roles = "Admin")]                                // Buraya sadece Yönetici girebilir
-    public class CategoryController : Controller                // Controller'dan kalıtım: View(), RedirectToAction() gibi metotlar buradan gelir
+    [Authorize(Roles = "Admin")]
+    public class CategoryController : Controller
     {
-        private readonly CategoryRepository _categoryRepository;  // CategoryRepository nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly CarRepository _carRepository;          // CarRepository nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly IMapper _mapper;                       // IMapper nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly INotyfService _notyf;                  // INotyfService nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
+        private readonly CategoryRepository _categoryRepository;
+        private readonly CarRepository _carRepository;
+        private readonly IMapper _mapper;
+        private readonly INotyfService _notyf;
 
-        public CategoryController(CategoryRepository categoryRepository, CarRepository carRepository, IMapper mapper, INotyfService notyf)  // Yapıcı metot: ihtiyaç duyulan nesneleri ASP.NET kendisi verir
+        public CategoryController(CategoryRepository categoryRepository, CarRepository carRepository, IMapper mapper, INotyfService notyf)
         {
-            _categoryRepository = categoryRepository;           // ASP.NET'in verdiği nesneyi değişkende sakla
-            _carRepository = carRepository;                     // ASP.NET'in verdiği nesneyi değişkende sakla
-            _mapper = mapper;                                   // ASP.NET'in verdiği nesneyi değişkende sakla
-            _notyf = notyf;                                     // ASP.NET'in verdiği nesneyi değişkende sakla
+            _categoryRepository = categoryRepository;
+            _carRepository = carRepository;
+            _mapper = mapper;
+            _notyf = notyf;
         }
 
-        public async Task<IActionResult> Index()                // LİSTELE: /Category/Index sayfası
+        public async Task<IActionResult> Index()
         {
-            var categories = await _categoryRepository.GetAllAsync();  // Tablodaki bütün kayıtları getir
-            var models = _mapper.Map<List<CategoryModel>>(categories);  // Kategori listesini CategoryModel listesine çevir
+            var categories = await _categoryRepository.GetAllAsync();
+            var models = _mapper.Map<List<CategoryModel>>(categories);
 
-            foreach (var item in models)                        // Her kategori için dön
+            foreach (var item in models)
             {
-                item.CarCount = _carRepository.Where(c => c.CategoryId == item.Id).Count();  // Bu kategoride kaç araç olduğunu say
+                item.CarCount = _carRepository.Where(c => c.CategoryId == item.Id).Count();
             }
 
-            return View(models);                                // Sayfayı göster ve models verisini sayfaya gönder
+            return View(models);
         }
 
-        public IActionResult Add()                              // GET: boş ekleme formunu göster
+        public IActionResult Add()
         {
-            return View(new CategoryModel { IsActive = true });  // "Aktif" kutusu işaretli boş form göster
+            return View(new CategoryModel { IsActive = true });
         }
 
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Add(CategoryModel model)  // POST: kategori ekleme formu gönderildi
+        [HttpPost]
+        public async Task<IActionResult> Add(CategoryModel model)
         {
-            if (!ModelState.IsValid)                            // Formda kurala uymayan alan varsa ([Required] vb.)
+            if (!ModelState.IsValid)
             {
-                return View(model);                             // Formu, girilen bilgiler ve hata mesajlarıyla birlikte geri göster
+                return View(model);
             }
 
-            if (_categoryRepository.Where(s => s.Name == model.Name).Any())  // Aynı isimde kategori var mı?
+            if (_categoryRepository.Where(s => s.Name == model.Name).Any())
             {
-                _notyf.Error(model.Name + " adlı kategori kayıtlıdır!");  // Sağ altta KIRMIZI hata bildirimi göster
-                return View(model);                             // Formu, girilen bilgiler ve hata mesajlarıyla birlikte geri göster
+                _notyf.Error(model.Name + " adlı kategori kayıtlıdır!");
+                return View(model);
             }
 
-            var category = new Category();                      // Boş bir Category nesnesi oluştur
-            category.Name = model.Name;                         // Formdan gelen Name değerini kayda aktar
-            category.Description = model.Description;           // Formdan gelen Description değerini kayda aktar
-            category.IsActive = model.IsActive;                 // Formdan gelen IsActive değerini kayda aktar
-            category.Created = DateTime.Now;                    // Eklenme tarihi = şu an
-            category.Updated = DateTime.Now;                    // Güncellenme tarihi = şu an
-            await _categoryRepository.AddAsync(category);       // Veritabanına EKLE (INSERT)
+            var category = new Category();
+            category.Name = model.Name;
+            category.Description = model.Description;
+            category.IsActive = model.IsActive;
+            category.Created = DateTime.Now;
+            category.Updated = DateTime.Now;
+            await _categoryRepository.AddAsync(category);
 
-            _notyf.Success("Kategori Eklendi");                 // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
+            _notyf.Success("Kategori Eklendi");
+            return RedirectToAction("Index");
         }
 
-        public async Task<IActionResult> Update(int id)         // GET: /Update/3 gibi adreste id=3 gelir, dolu formu göster
+        public async Task<IActionResult> Update(int id)
         {
-            var category = await _categoryRepository.GetByIdAsync(id);  // Id'si id olan kaydı veritabanından bul (yoksa null)
-            if (category == null) return NotFound();            // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var category = await _categoryRepository.GetByIdAsync(id);
+            if (category == null) return NotFound();
 
-            return View(_mapper.Map<CategoryModel>(category));  // Kaydı ViewModel'e çevirip sayfada göster
+            return View(_mapper.Map<CategoryModel>(category));
         }
 
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Update(CategoryModel model)  // POST: kategori güncelleme formu gönderildi
+        [HttpPost]
+        public async Task<IActionResult> Update(CategoryModel model)
         {
-            if (!ModelState.IsValid)                            // Formda kurala uymayan alan varsa ([Required] vb.)
+            if (!ModelState.IsValid)
             {
-                return View(model);                             // Formu, girilen bilgiler ve hata mesajlarıyla birlikte geri göster
+                return View(model);
             }
 
-            var category = await _categoryRepository.GetByIdAsync(model.Id);  // Id'si model.Id olan kaydı veritabanından bul (yoksa null)
-            if (category == null) return NotFound();            // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var category = await _categoryRepository.GetByIdAsync(model.Id);
+            if (category == null) return NotFound();
 
-            category.Name = model.Name;                         // Formdan gelen Name değerini kayda aktar
-            category.Description = model.Description;           // Formdan gelen Description değerini kayda aktar
-            category.IsActive = model.IsActive;                 // Formdan gelen IsActive değerini kayda aktar
-            category.Updated = DateTime.Now;                    // Güncellenme tarihi = şu an
-            await _categoryRepository.UpdateAsync(category);    // Veritabanında GÜNCELLE (UPDATE)
+            category.Name = model.Name;
+            category.Description = model.Description;
+            category.IsActive = model.IsActive;
+            category.Updated = DateTime.Now;
+            await _categoryRepository.UpdateAsync(category);
 
-            _notyf.Success("Kategori Güncellendi");             // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
+            _notyf.Success("Kategori Güncellendi");
+            return RedirectToAction("Index");
         }
 
-        public async Task<IActionResult> Delete(int id)         // GET: "Silmek istediğinize emin misiniz?" sayfası
+        public async Task<IActionResult> Delete(int id)
         {
-            var category = await _categoryRepository.GetByIdAsync(id);  // Id'si id olan kaydı veritabanından bul (yoksa null)
-            if (category == null) return NotFound();            // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var category = await _categoryRepository.GetByIdAsync(id);
+            if (category == null) return NotFound();
 
-            return View(_mapper.Map<CategoryModel>(category));  // Kaydı ViewModel'e çevirip sayfada göster
+            return View(_mapper.Map<CategoryModel>(category));
         }
 
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Delete(CategoryModel model)  // POST: kategori silme
+        [HttpPost]
+        public async Task<IActionResult> Delete(CategoryModel model)
         {
-            // Kategoriye bağlı araç varsa silmeye izin vermiyoruz
-            if (_carRepository.Where(c => c.CategoryId == model.Id).Any())  // Bu kategoride araç varsa silinmez
+            if (_carRepository.Where(c => c.CategoryId == model.Id).Any())
             {
-                _notyf.Error("Bu kategoride araçlar var. Önce araçların kategorisini değiştirin!");  // Sağ altta KIRMIZI hata bildirimi göster
-                return RedirectToAction("Index");               // Index sayfasına yönlendir
+                _notyf.Error("Bu kategoride araçlar var. Önce araçların kategorisini değiştirin!");
+                return RedirectToAction("Index");
             }
 
-            await _categoryRepository.DeleteAsync(model.Id);    // Veritabanından SİL (DELETE)
-            _notyf.Success("Kategori Silindi");                 // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
+            await _categoryRepository.DeleteAsync(model.Id);
+            _notyf.Success("Kategori Silindi");
+            return RedirectToAction("Index");
         }
     }
 }

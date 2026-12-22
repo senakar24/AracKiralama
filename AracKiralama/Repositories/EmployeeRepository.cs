@@ -1,21 +1,20 @@
-using AracKiralama.Models;                                      // Models klasöründeki sınıfları (tablolar) kullanacağım
-using Microsoft.EntityFrameworkCore;                            // EF Core (veritabanı aracı) buradan gelir
+using AracKiralama.Models;
+using Microsoft.EntityFrameworkCore;
 
-namespace AracKiralama.Repositories                             // Bu dosya AracKiralama.Repositories grubuna (klasörüne) ait
+namespace AracKiralama.Repositories
 {
-    public class EmployeeRepository : GenericRepository<Employee>  // GenericRepository'nin bütün metotlarını (ekle, sil, listele...) Employee tablosu için miras al
+    public class EmployeeRepository : GenericRepository<Employee>
     {
-        public EmployeeRepository(AppDbContext context) : base(context)  // Yapıcı metot: veritabanı nesnesini üst sınıfa (GenericRepository) ilet
+        public EmployeeRepository(AppDbContext context) : base(context)
         {
         }
 
-        // Çalışanları çalıştıkları şube bilgisiyle birlikte getirir
-        public async Task<List<Employee>> GetAllWithLocationAsync()  // Bütün çalışanları şube bilgisiyle getirir
+        public async Task<List<Employee>> GetAllWithLocationAsync()
         {
-            return await _context.Employees                     // Employees tablosundan
-                .Include(e => e.Location)                       // şubesini de getir
-                .OrderBy(e => e.LocationId).ThenBy(e => e.FullName)  // Önce şubeye, sonra ada göre sırala
-                .ToListAsync();                                 // Liste olarak ver
+            return await _context.Employees
+                .Include(e => e.Location)
+                .OrderBy(e => e.LocationId).ThenBy(e => e.FullName)
+                .ToListAsync();
         }
     }
 }

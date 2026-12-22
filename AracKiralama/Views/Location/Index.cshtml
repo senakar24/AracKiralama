@@ -1,55 +1,51 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: List<LocationModel> *@
 @model List<LocationModel>
-@* C# kod bloğu başlıyor *@
 @{
-    ViewData["Title"] = "Şubeler";                          // Sayfa başlığı: "Şubeler" (Layout'ta tarayıcı sekmesine yazılır)
+    ViewData["Title"] = "Şubeler";
 }
 
-<div class="card shadow mb-4">                              @* Kart kutusu (gölgeli çerçeve) *@
-    <div class="card-header py-3 d-flex justify-content-between align-items-center">  @* Kartın başlık kısmı *@
-        <h5 class="m-0 font-weight-bold text-primary">Şubeler / Teslim Noktaları</h5>  @* Başlık yazısı: Şubeler / Teslim Noktaları *@
-        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Şube Ekle</a>  @* "Şube Ekle" linki: /Location/Add adresine gider *@
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">Şubeler / Teslim Noktaları</h5>
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Şube Ekle</a>
     </div>
-    <div class="card-body">                                 @* Kartın içerik kısmı *@
-        <table class="table table-hover datatable">         @* Tablo. datatable sınıfı varsa arama, sıralama, sayfalama otomatik eklenir *@
-            <thead>                                         @* Tablonun başlık satırı *@
-                <tr>                                        @* Yeni bir tablo satırı *@
-                    <th>Şube Adı</th>                       @* Tablo sütun başlığı: Şube Adı *@
-                    <th>Şehir</th>                          @* Tablo sütun başlığı: Şehir *@
-                    <th>Adres</th>                          @* Tablo sütun başlığı: Adres *@
-                    <th>Telefon</th>                        @* Tablo sütun başlığı: Telefon *@
-                    <th>Durumu</th>                         @* Tablo sütun başlığı: Durumu *@
-                    <th>İşlemler</th>                       @* Tablo sütun başlığı: İşlemler *@
+    <div class="card-body">
+        <table class="table table-hover datatable">
+            <thead>
+                <tr>
+                    <th>Şube Adı</th>
+                    <th>Şehir</th>
+                    <th>Adres</th>
+                    <th>Telefon</th>
+                    <th>Durumu</th>
+                    <th>İşlemler</th>
                 </tr>
             </thead>
-            <tbody>                                         @* Tablonun veri satırları *@
-                @* Model listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+            <tbody>
                 @foreach (var item in Model)
                 {
-                    <tr>                                    @* Yeni bir tablo satırı *@
-                        <td><i class="fas fa-map-marker-alt text-primary"></i> @item.Name</td>  @* Şube adı (konum simgesiyle) *@
-                        <td>@item.City</td>                 @* Bu satırdaki kaydın şehir değerini yaz *@
-                        <td class="small">@item.Address</td>  @* Bu satırdaki kaydın adres değerini yaz *@
-                        <td>@item.Phone</td>                @* Bu satırdaki kaydın telefon değerini yaz *@
-                        <td>                                @* Tablo hücresi *@
-                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): item.IsActive *@
+                    <tr>
+                        <td><i class="fas fa-map-marker-alt text-primary"></i> @item.Name</td>
+                        <td>@item.City</td>
+                        <td class="small">@item.Address</td>
+                        <td>@item.Phone</td>
+                        <td>
                             @if (item.IsActive)
                             {
-                                <span class="badge badge-success">Aktif</span>  @* Yeşil Aktif rozeti *@
+                                <span class="badge badge-success">Aktif</span>
                             }
                             else
                             {
-                                <span class="badge badge-danger">Pasif</span>  @* Kırmızı Pasif rozeti *@
+                                <span class="badge badge-danger">Pasif</span>
                             }
                         </td>
-                        <td class="text-nowrap">            @* İşlem butonlarının hücresi (alt satıra kaymasın) *@
-                            <a class="btn btn-outline-primary btn-sm" asp-action="Update" asp-route-id="@item.Id">Düzenle</a>  @* "Düzenle" linki: /Location/Update adresine gider (id=item.Id de eklenir) *@
-                            <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@item.Id">Sil</a>  @* "Sil" linki: /Location/Delete adresine gider (id=item.Id de eklenir) *@
+                        <td class="text-nowrap">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Update" asp-route-id="@item.Id">Düzenle</a>
+                            <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@item.Id">Sil</a>
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
-    <div class="card-footer">Toplam Şube Sayısı : @Model.Count</div>  @* Listede kaç şube olduğunu yaz *@
+    <div class="card-footer">Toplam Şube Sayısı : @Model.Count</div>
 </div>

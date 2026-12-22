@@ -1,100 +1,120 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: CarModel *@
-@model CarModel
-@* C# kod bloğu başlıyor *@
+﻿@model CarModel
 @{
-    ViewData["Title"] = "Araç Detayı";                      // Sayfa başlığı: "Araç Detayı" (Layout'ta tarayıcı sekmesine yazılır)
-    var rentals = ViewBag.Rentals as List<RentalModel> ?? new List<RentalModel>();  // Controller'ın ViewBag ile gönderdiği kiralama listesini al. Yoksa boş liste
-    decimal totalIncome = ViewBag.TotalIncome;              // ViewBag'deki toplam geliri al
-    int totalDays = ViewBag.TotalDays;                      // ViewBag'deki toplam gün sayısını al
+    ViewData["Title"] = "Araç Detayı";
+    var rentals = ViewBag.Rentals as List<RentalModel> ?? new List<RentalModel>();
+    decimal totalIncome = ViewBag.TotalIncome;
+    int totalDays = ViewBag.TotalDays;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">  @* Alt boşluklu bir form grubu *@
-    <h1 class="h3 text-gray-800 mb-0">@Model.BrandName @Model.Model <small class="text-gray-500">(@Model.Plate)</small></h1>  @* Başlık yazısı *@
-    <div>                                                   @* Kutu *@
-        @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): User.IsInRole("Admin") *@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 text-gray-800 mb-0">@Model.BrandName @Model.Model <small class="text-gray-500">(@Model.Plate)</small></h1>
+    <div>
         @if (User.IsInRole("Admin"))
         {
-            <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-primary btn-sm"><i class="fas fa-edit"></i> Düzenle</a>  @* "Düzenle" linki: /Car/Update adresine gider (id=Model.Id de eklenir) *@
+            <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-primary btn-sm"><i class="fas fa-edit"></i> Düzenle</a>
         }
-        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>  @* "Listeye Dön" linki: /Car/Index adresine gider *@
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
     </div>
 </div>
 
-<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
-    <!-- Araç bilgileri -->
-    <div class="col-lg-5 mb-4">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <div class="card shadow h-100">                     @* Kart kutusu (gölgeli çerçeve) *@
-            <img src="~/carPhotos/@Model.PhotoUrl" class="card-img-top" style="max-height:260px;object-fit:cover" />  @* Fotoğraf. Dosya adı veritabanındaki PhotoUrl alanından gelir *@
-            <div class="card-body">                         @* Kartın içerik kısmı *@
-                <table class="table table-sm mb-0">         @* Tablo *@
-                    <tr><th>Kategori</th><td>@Model.CategoryName</td></tr>  @* Kategori satırı *@
-                    <tr><th>Model Yılı</th><td>@Model.Year</td></tr>  @* Model yılı satırı *@
-                    <tr><th>Yakıt / Vites</th><td>@Model.FuelType / @Model.Transmission</td></tr>  @* Yakıt ve vites satırı *@
-                    <tr><th>Koltuk</th><td>@Model.Seats</td></tr>  @* Koltuk sayısı satırı *@
-                    <tr><th>Günlük Ücret</th><td>@Model.DailyPrice.ToString("N0") ₺</td></tr>  @* Günlük ücret satırı *@
-                    <tr><th>Durum</th><td>@(Model.IsActive ? "Aktif" : "Pasif")</td></tr>  @* Durum satırı: aktifse Aktif, değilse Pasif yaz (? : = kısa if) *@
+<div class="row">
+
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow h-100">
+            <img src="~/carPhotos/@Model.PhotoUrl" class="card-img-top" style="max-height:260px;object-fit:cover" />
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr><th>Kategori</th><td>@Model.CategoryName</td></tr>
+                    <tr><th>Model Yılı</th><td>@Model.Year</td></tr>
+                    <tr><th>Yakıt / Vites</th><td>@Model.FuelType / @Model.Transmission</td></tr>
+                    <tr><th>Koltuk</th><td>@Model.Seats</td></tr>
+                    <tr><th>Günlük Ücret</th><td>@Model.DailyPrice.ToString("N0") ₺</td></tr>
+                    <tr><th>Depozito</th><td>@Model.Deposit.ToString("N0") ₺</td></tr>
+                    <tr><th>Günlük Km Sınırı</th><td>@Model.KmLimit km</td></tr>
+                    <tr><th>Sürücü Şartı</th><td>@Model.MinAge yaş, @Model.MinLicenseYears yıl ehliyet</td></tr>
+                    <tr><th>Km Aşım Ücreti</th><td>@Model.ExtraKmPrice.ToString("N0") ₺ / km</td></tr>
+                    <tr><th>Güncel Kilometre</th><td>@Model.CurrentKm.ToString("N0") km</td></tr>
+                    <tr><th>Müşteri Puanı</th><td>@(Model.ReviewCount > 0 ? Model.AvgRating.ToString("0.0") + " / 5 (" + Model.ReviewCount + " yorum)" : "-")</td></tr>
+                    <tr><th>Durum</th><td>@(Model.IsActive ? "Aktif" : "Pasif")</td></tr>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- Özet ve kiralama geçmişi -->
-    <div class="col-lg-7 mb-4">                             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <div class="row">                                   @* Satır (Bootstrap ızgara sistemi) *@
-            <div class="col-md-4 mb-3">                     @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                <div class="card border-left-primary shadow h-100 py-2">  @* Kart kutusu (gölgeli çerçeve) *@
-                    <div class="card-body">                 @* Kartın içerik kısmı *@
-                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Kiralama Sayısı</div>  @* Kart başlığı: Kiralama Sayısı *@
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">@rentals.Count</div>  @* Kiralama sayısını yaz *@
+    <div class="col-lg-7 mb-4">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card border-left-primary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Kiralama Sayısı</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@rentals.Count</div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4 mb-3">                     @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                <div class="card border-left-info shadow h-100 py-2">  @* Kart kutusu (gölgeli çerçeve) *@
-                    <div class="card-body">                 @* Kartın içerik kısmı *@
-                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Kirada Kaldığı Gün</div>  @* Kart başlığı: Kirada Kaldığı Gün *@
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">@totalDays</div>  @* Toplam gün sayısını yaz *@
+            <div class="col-md-4 mb-3">
+                <div class="card border-left-info shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Kirada Kaldığı Gün</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@totalDays</div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4 mb-3">                     @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                <div class="card border-left-success shadow h-100 py-2">  @* Kart kutusu (gölgeli çerçeve) *@
-                    <div class="card-body">                 @* Kartın içerik kısmı *@
-                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Toplam Kazanç</div>  @* Kart başlığı: Toplam Kazanç *@
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">@totalIncome.ToString("N0") ₺</div>  @* Toplam kazancı binlik ayraçla yaz *@
+            <div class="col-md-4 mb-3">
+                <div class="card border-left-success shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Toplam Kazanç</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@totalIncome.ToString("N0") ₺</div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="card shadow">                           @* Kart kutusu (gölgeli çerçeve) *@
-            <div class="card-header"><h6 class="m-0 font-weight-bold text-primary">Kiralama Geçmişi</h6></div>  @* Kart başlığı: Kiralama Geçmişi *@
-            <div class="card-body">                         @* Kartın içerik kısmı *@
-                @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): rentals.Count == 0 *@
+        <div class="card shadow">
+            <div class="card-header"><h6 class="m-0 font-weight-bold text-primary">Kiralama Geçmişi</h6></div>
+            <div class="card-body">
                 @if (rentals.Count == 0)
                 {
-                    <p class="text-gray-500 mb-0">Bu araç henüz kiralanmadı.</p>  @* Hiç kiralama yoksa gösterilen yazı *@
+                    <p class="text-gray-500 mb-0">Bu araç henüz kiralanmadı.</p>
                 }
                 else
                 {
-                    <table class="table table-sm table-hover">  @* Tablo *@
-                        <thead>                             @* Tablonun başlık satırı *@
-                            <tr><th>Müşteri</th><th>Tarih</th><th>Şube</th><th>Tutar</th><th>Durum</th></tr>  @* Tablo başlıkları *@
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr><th>Müşteri</th><th>Tarih</th><th>Şube</th><th>Tutar</th><th>Durum</th></tr>
                         </thead>
-                        <tbody>                             @* Tablonun veri satırları *@
-                            @* rentals listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+                        <tbody>
                             @foreach (var item in rentals)
                             {
-                                <tr>                        @* Yeni bir tablo satırı *@
-                                    <td>@item.UserFullName</td>  @* Bu satırdaki kaydın müşteri adı değerini yaz *@
-                                    <td class="small">@item.StartDate.ToString("dd.MM.yyyy") - @item.EndDate.ToString("dd.MM.yyyy")</td>  @* Kaydın alış tarihi değerini biçimlendirerek yaz (dd.MM.yyyy) *@
-                                    <td class="small">@item.PickupLocationName</td>  @* Bu satırdaki kaydın alış şubesi değerini yaz *@
-                                    <td>@item.TotalPrice.ToString("N0") ₺</td>  @* Kaydın toplam ücret değerini biçimlendirerek yaz (N0) *@
-                                    <td><partial name="_StatusBadge" model="@(item.Status ?? "")" /></td>  @* Durumu renkli rozet olarak göster (_StatusBadge parça sayfası) *@
+                                <tr>
+                                    <td><a asp-controller="Rental" asp-action="Details" asp-route-id="@item.Id">@item.UserFullName</a></td>
+                                    <td class="small">@item.StartDate.ToString("dd.MM.yyyy") - @item.EndDate.ToString("dd.MM.yyyy")</td>
+                                    <td class="small">@item.PickupLocationName</td>
+                                    <td>@item.TotalPrice.ToString("N0") ₺</td>
+                                    <td><partial name="_StatusBadge" model="@(item.Status ?? "")" /></td>
                                 </tr>
                             }
                         </tbody>
                     </table>
+                }
+            </div>
+        </div>
+
+        @{ var yorumlar = ViewBag.Reviews as List<Review> ?? new List<Review>(); }
+        <div class="card shadow mb-4">
+            <div class="card-header"><h6 class="m-0 font-weight-bold text-primary">Müşteri Yorumları (@yorumlar.Count)</h6></div>
+            <div class="card-body">
+                @if (yorumlar.Count == 0)
+                {
+                    <p class="text-gray-500 mb-0">Henüz yorum yok.</p>
+                }
+                @foreach (var y in yorumlar)
+                {
+                    <div class="border-bottom py-2">
+                        <span class="yildizlar small">@for (int i = 1; i <= 5; i++) { <i class="@(i <= y.Rating ? "fas" : "far") fa-star"></i> }</span>
+                        <b class="small">@y.User?.FullName</b> <span class="small text-gray-500">@y.Created.ToString("dd.MM.yyyy")</span>
+                        @if (!y.IsActive) { <span class="badge badge-secondary">Gizli</span> }
+                        <div class="small">@y.Comment</div>
+                    </div>
                 }
             </div>
         </div>

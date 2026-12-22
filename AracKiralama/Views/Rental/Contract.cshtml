@@ -1,0 +1,107 @@
+@model Rental
+@{
+    Layout = null;
+    var car = Model.Car!;
+    int days = Math.Max(1, (Model.EndDate.Date - Model.StartDate.Date).Days);
+    decimal basePrice = Model.TotalPrice - Model.ExtrasPrice - Model.OneWayFee + Model.DiscountAmount;
+    var ekList = new List<string>();
+    if (Model.HasInsurance) ekList.Add("Mini hasar sigortası");
+    if (Model.HasExtraDriver) ekList.Add("Ek sürücü");
+    if (Model.HasChildSeat) ekList.Add("Bebek koltuğu");
+    if (Model.HasNavigation) ekList.Add("Navigasyon");
+    string ekler = ekList.Count == 0 ? "yok" : string.Join(", ", ekList);
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Kiralama Sözleşmesi - @Model.ReservationCode</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body { font-size: 12px; color: #222; }
+        .sayfa { max-width: 820px; margin: 20px auto; }
+        h1 { font-size: 20px; } h2 { font-size: 14px; background: #f1e9df; padding: 4px 8px; margin-top: 14px; }
+        td, th { padding: 3px 6px !important; }
+        .imza { height: 70px; border-bottom: 1px solid #999; }
+        @@media print { .no-print { display: none; } .sayfa { margin: 0; } }
+    </style>
+</head>
+<body>
+<div class="sayfa">
+    <div class="no-print text-right mb-2">
+        <button onclick="window.print()" class="btn btn-sm btn-dark">Yazdır / PDF Kaydet</button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0">DriveGo Araç Kiralama</h1>
+            <div>Araç Kiralama Sözleşmesi ve Teslim / İade Tutanağı</div>
+        </div>
+        <div class="text-right">
+            <div><b>Rezervasyon No:</b> @Model.ReservationCode</div>
+            <div><b>Durum:</b> @Model.Status</div>
+            <div><b>Düzenleme:</b> @DateTime.Now.ToString("dd.MM.yyyy HH:mm")</div>
+        </div>
+    </div>
+
+    <h2>1. Kiracı Bilgileri</h2>
+    <table class="table table-sm table-bordered mb-0">
+        <tr><th style="width:25%">Ad Soyad</th><td>@Model.User?.FullName</td><th style="width:20%">TC Kimlik No</th><td>@Model.User?.TcNo</td></tr>
+        <tr><th>Telefon</th><td>@Model.User?.PhoneNumber</td><th>Ehliyet No</th><td>@Model.User?.LicenseNo</td></tr>
+        <tr><th>E-posta</th><td colspan="3">@Model.User?.Email</td></tr>
+    </table>
+
+    <h2>2. Araç ve Kiralama Bilgileri</h2>
+    <table class="table table-sm table-bordered mb-0">
+        <tr><th style="width:25%">Araç</th><td>@car.Brand?.Name @car.Model (@car.Year)</td><th style="width:20%">Plaka</th><td>@car.Plate</td></tr>
+        <tr><th>Yakıt / Vites</th><td>@car.FuelType / @car.Transmission</td><th>Kategori</th><td>@car.Category?.Name</td></tr>
+        <tr><th>Alış</th><td>@Model.StartDate.ToString("dd.MM.yyyy") - @Model.PickupLocation?.Name</td><th>İade</th><td>@Model.EndDate.ToString("dd.MM.yyyy") - @Model.ReturnLocation?.Name</td></tr>
+        <tr><th>Süre / Km hakkı</th><td>@days gün / @((car.KmLimit * days).ToString("N0")) km</td><th>Km aşım ücreti</th><td>@car.ExtraKmPrice.ToString("N0") ₺ / km</td></tr>
+        <tr><th>Depozito</th><td>@car.Deposit.ToString("N0") ₺</td><th>Min. yaş / ehliyet</th><td>@car.MinAge yaş / @car.MinLicenseYears yıl</td></tr>
+    </table>
+
+    <h2>3. Ücretler</h2>
+    <table class="table table-sm table-bordered mb-0">
+        <tr><td>Araç ücreti (@days gün x @car.DailyPrice.ToString("N0") ₺)</td><td class="text-right" style="width:25%">@basePrice.ToString("N0") ₺</td></tr>
+        <tr><td>Ek hizmetler (@ekler)</td><td class="text-right">@Model.ExtrasPrice.ToString("N0") ₺</td></tr>
+        @if (Model.OneWayFee > 0) { <tr><td>Tek yön (farklı şubeye iade) ücreti</td><td class="text-right">@Model.OneWayFee.ToString("N0") ₺</td></tr> }
+        @if (Model.DiscountAmount > 0) { <tr><td>Uzun kiralama indirimi</td><td class="text-right">-@Model.DiscountAmount.ToString("N0") ₺</td></tr> }
+        <tr><th>Rezervasyon tutarı</th><th class="text-right">@Model.TotalPrice.ToString("N0") ₺</th></tr>
+        @if (Model.Status == RentalStatus.Tamamlandi)
+        {
+            <tr><td>Km aşımı / Eksik yakıt / Geç iade</td><td class="text-right">@Model.ExtraKmFee.ToString("N0") / @Model.FuelFee.ToString("N0") / @Model.LateFee.ToString("N0") ₺</td></tr>
+            <tr><td>Hasar / Özel temizlik</td><td class="text-right">@Model.DamageFee.ToString("N0") / @Model.CleaningFee.ToString("N0") ₺</td></tr>
+            <tr><th>Genel toplam</th><th class="text-right">@Model.GrandTotal.ToString("N0") ₺</th></tr>
+            <tr><td>Depozito iadesi</td><td class="text-right">@(Math.Max(0, car.Deposit - Model.ExtraCharges).ToString("N0")) ₺</td></tr>
+        }
+    </table>
+
+    <h2>4. Teslim / İade Tutanağı</h2>
+    <table class="table table-sm table-bordered mb-0">
+        <tr><th style="width:25%"></th><th>Teslim (araç müşteriye verildi)</th><th>İade (araç geri alındı)</th></tr>
+        <tr><th>Tarih / saat</th><td>@Model.DeliveredAt?.ToString("dd.MM.yyyy HH:mm")</td><td>@Model.ReturnedAt?.ToString("dd.MM.yyyy HH:mm")</td></tr>
+        <tr><th>Personel</th><td>@Model.DeliveredByName</td><td>@Model.ReturnedByName</td></tr>
+        <tr><th>Kilometre</th><td>@Model.DeliveryKm?.ToString("N0")</td><td>@Model.ReturnKm?.ToString("N0")</td></tr>
+        <tr><th>Yakıt</th><td>@(Model.DeliveredAt == null ? "" : RentalFees.FuelText(Model.DeliveryFuel))</td><td>@(Model.ReturnedAt == null ? "" : RentalFees.FuelText(Model.ReturnFuel))</td></tr>
+        <tr><th>Hasar / not</th><td>@Model.DeliveryNote</td><td>@Model.ReturnNote</td></tr>
+        <tr><th>Ekipman</th><td colspan="2">@Model.DeliveryChecklist</td></tr>
+    </table>
+
+    <h2>5. Kiralama Koşulları (özet)</h2>
+    <ol class="mb-2 pl-3">
+        <li>Araç teslim alındığı yakıt seviyesinde iade edilir. Eksik yakıt 1/8 depo başına @RentalFees.FuelPerEighth.ToString("N0") ₺ ve @RentalFees.FuelServiceFee.ToString("N0") ₺ hizmet bedeli ile ücretlendirilir.</li>
+        <li>Toplam km hakkı aşılırsa her km için @car.ExtraKmPrice.ToString("N0") ₺ ödenir.</li>
+        <li>Aracın iade tarihinden sonra getirilmesi halinde her gecikme günü için 1 günlük araç ücreti alınır.</li>
+        <li>Hasarlarda mini hasar sigortası varsa kiracı en fazla @RentalFees.InsuranceDeductible.ToString("N0") ₺ öder; yoksa hasarın tamamı kiracıya aittir.</li>
+        <li>Özel temizlik gerektiren durumlarda (sigara, evcil hayvan, aşırı kir) @RentalFees.CleaningFee.ToString("N0") ₺ alınır.</li>
+        <li>Depozito, iade sırasında ek ücretler düşülerek kiracıya geri ödenir.</li>
+        <li>Araç sadece sözleşmede adı geçen sürücü(ler) tarafından ve Türkiye sınırları içinde kullanılabilir.</li>
+    </ol>
+
+    <div class="row mt-4">
+        <div class="col-6 text-center"><div class="imza"></div>Kiracı: @Model.User?.FullName</div>
+        <div class="col-6 text-center"><div class="imza"></div>DriveGo Yetkilisi: @(Model.DeliveredByName ?? Model.ApprovedByName)</div>
+    </div>
+</div>
+</body>
+</html>

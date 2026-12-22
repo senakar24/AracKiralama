@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AracKiralama.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261129170500_Fotograflar")]
-    partial class Fotograflar
+    [Migration("20261219210000_TeslimIadeDegerlendirme")]
+    partial class TeslimIadeDegerlendirme
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,132 @@ namespace AracKiralama.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("AracKiralama.Models.AppRole", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
+
+                    b.ToTable("AspNetRoles", (string)null);
+                });
+
+            modelBuilder.Entity("AracKiralama.Models.AppUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LicenseNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PhotoUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TcNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex")
+                        .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.ToTable("AspNetUsers", (string)null);
+                });
 
             modelBuilder.Entity("AracKiralama.Models.Brand", b =>
                 {
@@ -118,11 +244,20 @@ namespace AracKiralama.Migrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("CurrentKm")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("DailyPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Deposit")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("ExtraKmPrice")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("FuelType")
                         .IsRequired()
@@ -130,6 +265,15 @@ namespace AracKiralama.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<int>("KmLimit")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinAge")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinLicenseYears")
+                        .HasColumnType("int");
 
                     b.Property<string>("Model")
                         .IsRequired()
@@ -174,10 +318,16 @@ namespace AracKiralama.Migrations
                             BrandId = 1,
                             CategoryId = 1,
                             Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CurrentKm = 18450,
                             DailyPrice = 1200m,
+                            Deposit = 5000m,
                             Description = "Şehir içi kullanım için ideal, düşük yakıt tüketimi.",
+                            ExtraKmPrice = 4m,
                             FuelType = "Benzin",
                             IsActive = true,
+                            KmLimit = 300,
+                            MinAge = 21,
+                            MinLicenseYears = 1,
                             Model = "Clio",
                             PhotoUrl = "car1.jpg",
                             Plate = "07 ABC 101",
@@ -192,10 +342,16 @@ namespace AracKiralama.Migrations
                             BrandId = 2,
                             CategoryId = 1,
                             Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CurrentKm = 32100,
                             DailyPrice = 1100m,
+                            Deposit = 5000m,
                             Description = "Geniş bagajlı, ekonomik dizel sedan.",
+                            ExtraKmPrice = 4m,
                             FuelType = "Dizel",
                             IsActive = true,
+                            KmLimit = 300,
+                            MinAge = 21,
+                            MinLicenseYears = 1,
                             Model = "Egea",
                             PhotoUrl = "car2.jpg",
                             Plate = "07 ABC 102",
@@ -210,10 +366,16 @@ namespace AracKiralama.Migrations
                             BrandId = 3,
                             CategoryId = 2,
                             Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CurrentKm = 9800,
                             DailyPrice = 1900m,
+                            Deposit = 7500m,
                             Description = "Hibrit motor ile hem sessiz hem tasarruflu.",
+                            ExtraKmPrice = 4m,
                             FuelType = "Hibrit",
                             IsActive = true,
+                            KmLimit = 300,
+                            MinAge = 23,
+                            MinLicenseYears = 2,
                             Model = "Corolla",
                             PhotoUrl = "car3.jpg",
                             Plate = "07 ABC 103",
@@ -228,10 +390,16 @@ namespace AracKiralama.Migrations
                             BrandId = 4,
                             CategoryId = 2,
                             Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CurrentKm = 41200,
                             DailyPrice = 2500m,
+                            Deposit = 7500m,
                             Description = "Uzun yolda konforlu, iş seyahatleri için ideal.",
+                            ExtraKmPrice = 4m,
                             FuelType = "Dizel",
                             IsActive = true,
+                            KmLimit = 300,
+                            MinAge = 23,
+                            MinLicenseYears = 2,
                             Model = "Passat",
                             PhotoUrl = "car4.jpg",
                             Plate = "07 ABC 104",
@@ -246,10 +414,16 @@ namespace AracKiralama.Migrations
                             BrandId = 5,
                             CategoryId = 1,
                             Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CurrentKm = 12300,
                             DailyPrice = 1400m,
+                            Deposit = 5000m,
                             Description = "Otomatik vitesli, kolay park edilen hatchback.",
+                            ExtraKmPrice = 4m,
                             FuelType = "Benzin",
                             IsActive = true,
+                            KmLimit = 300,
+                            MinAge = 21,
+                            MinLicenseYears = 1,
                             Model = "i20",
                             PhotoUrl = "car5.jpg",
                             Plate = "07 ABC 105",
@@ -264,10 +438,16 @@ namespace AracKiralama.Migrations
                             BrandId = 1,
                             CategoryId = 2,
                             Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CurrentKm = 6500,
                             DailyPrice = 2200m,
+                            Deposit = 7500m,
                             Description = "Tam elektrikli, 450 km menzil.",
+                            ExtraKmPrice = 4m,
                             FuelType = "Elektrik",
                             IsActive = true,
+                            KmLimit = 300,
+                            MinAge = 23,
+                            MinLicenseYears = 2,
                             Model = "Megane E-Tech",
                             PhotoUrl = "car6.jpg",
                             Plate = "07 ABC 106",
@@ -282,10 +462,16 @@ namespace AracKiralama.Migrations
                             BrandId = 5,
                             CategoryId = 3,
                             Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CurrentKm = 15800,
                             DailyPrice = 2800m,
+                            Deposit = 10000m,
                             Description = "Geniş iç hacim, aile tatilleri için SUV.",
+                            ExtraKmPrice = 6m,
                             FuelType = "Hibrit",
                             IsActive = true,
+                            KmLimit = 400,
+                            MinAge = 25,
+                            MinLicenseYears = 3,
                             Model = "Tucson",
                             PhotoUrl = "car7.jpg",
                             Plate = "07 ABC 107",
@@ -300,10 +486,16 @@ namespace AracKiralama.Migrations
                             BrandId = 6,
                             CategoryId = 4,
                             Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CurrentKm = 7200,
                             DailyPrice = 4500m,
+                            Deposit = 20000m,
                             Description = "Premium donanım, deri koltuk, sürüş asistanları.",
+                            ExtraKmPrice = 8m,
                             FuelType = "Benzin",
                             IsActive = true,
+                            KmLimit = 400,
+                            MinAge = 27,
+                            MinLicenseYears = 5,
                             Model = "520i",
                             PhotoUrl = "car8.jpg",
                             Plate = "07 ABC 108",
@@ -379,6 +571,60 @@ namespace AracKiralama.Migrations
                             Name = "Lüks",
                             Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
+                });
+
+            modelBuilder.Entity("AracKiralama.Models.Employee", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AppUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("HireDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Salary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("LocationId");
+
+                    b.ToTable("Employees");
                 });
 
             modelBuilder.Entity("AracKiralama.Models.Location", b =>
@@ -462,26 +708,115 @@ namespace AracKiralama.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ApprovedByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CancelReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CancelledByName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("CarId")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("CleaningFee")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal>("DamageFee")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeliveredByName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeliveryChecklist")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("DeliveryFuel")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DeliveryKm")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DeliveryNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal>("ExtraKmFee")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ExtrasPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("FuelFee")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("HasChildSeat")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasExtraDriver")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasInsurance")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasNavigation")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<decimal>("LateFee")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Note")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("OneWayFee")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("PickupLocationId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ReservationCode")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<int?>("ReturnFuel")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ReturnKm")
+                        .HasColumnType("int");
+
                     b.Property<int>("ReturnLocationId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ReturnNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ReturnedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReturnedByName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
@@ -505,91 +840,17 @@ namespace AracKiralama.Migrations
 
                     b.HasIndex("PickupLocationId");
 
+                    b.HasIndex("ReservationCode")
+                        .IsUnique();
+
                     b.HasIndex("ReturnLocationId");
 
                     b.HasIndex("UserId");
 
                     b.ToTable("Rentals");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CarId = 1,
-                            Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EndDate = new DateTime(2026, 9, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IsActive = true,
-                            PickupLocationId = 1,
-                            ReturnLocationId = 1,
-                            StartDate = new DateTime(2026, 9, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Status = "Tamamlandı",
-                            TotalPrice = 3600m,
-                            Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            UserId = 2
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CarId = 3,
-                            Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EndDate = new DateTime(2026, 10, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IsActive = true,
-                            PickupLocationId = 2,
-                            ReturnLocationId = 1,
-                            StartDate = new DateTime(2026, 10, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Status = "Tamamlandı",
-                            TotalPrice = 7600m,
-                            Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            UserId = 2
-                        },
-                        new
-                        {
-                            Id = 3,
-                            CarId = 4,
-                            Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EndDate = new DateTime(2026, 11, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IsActive = true,
-                            PickupLocationId = 1,
-                            ReturnLocationId = 3,
-                            StartDate = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Status = "Tamamlandı",
-                            TotalPrice = 5000m,
-                            Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            UserId = 2
-                        },
-                        new
-                        {
-                            Id = 4,
-                            CarId = 2,
-                            Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EndDate = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IsActive = true,
-                            PickupLocationId = 2,
-                            ReturnLocationId = 2,
-                            StartDate = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Status = "Onaylandı",
-                            TotalPrice = 4400m,
-                            Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            UserId = 2
-                        },
-                        new
-                        {
-                            Id = 5,
-                            CarId = 5,
-                            Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EndDate = new DateTime(2026, 12, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IsActive = true,
-                            PickupLocationId = 3,
-                            ReturnLocationId = 3,
-                            StartDate = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Status = "Beklemede",
-                            TotalPrice = 1400m,
-                            Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            UserId = 2
-                        });
                 });
 
-            modelBuilder.Entity("AracKiralama.Models.User", b =>
+            modelBuilder.Entity("AracKiralama.Models.RentalLog", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -597,91 +858,177 @@ namespace AracKiralama.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
+                    b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("FullName")
-                        .IsRequired()
+                    b.Property<int>("RentalId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserRole")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RentalId");
+
+                    b.ToTable("RentalLogs");
+                });
+
+            modelBuilder.Entity("AracKiralama.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CarId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<string>("LicenseNo")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
 
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Phone")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PhotoUrl")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TcNo")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("RentalId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("Updated")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("UserName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserName")
+                    b.HasIndex("CarId");
+
+                    b.HasIndex("RentalId")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.HasIndex("UserId");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "admin@arackiralama.com",
-                            FullName = "Sistem Yöneticisi",
-                            IsActive = true,
-                            LicenseNo = "B-000001",
-                            Password = "D41BADDB6EFABFBD4DB451B8D4A578E2",
-                            Phone = "0555 000 00 00",
-                            PhotoUrl = "no-img.png",
-                            Role = "Admin",
-                            TcNo = "11111111110",
-                            Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            UserName = "admin"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Created = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "uye@arackiralama.com",
-                            FullName = "Deneme Üye",
-                            IsActive = true,
-                            LicenseNo = "B-123456",
-                            Password = "D41BADDB6EFABFBD4DB451B8D4A578E2",
-                            Phone = "0555 111 11 11",
-                            PhotoUrl = "no-img.png",
-                            Role = "Uye",
-                            TcNo = "22222222220",
-                            Updated = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            UserName = "uye"
-                        });
+                    b.ToTable("Reviews");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens", (string)null);
                 });
 
             modelBuilder.Entity("AracKiralama.Models.Car", b =>
@@ -701,6 +1048,24 @@ namespace AracKiralama.Migrations
                     b.Navigation("Brand");
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("AracKiralama.Models.Employee", b =>
+                {
+                    b.HasOne("AracKiralama.Models.AppUser", "AppUser")
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("AracKiralama.Models.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AppUser");
+
+                    b.Navigation("Location");
                 });
 
             modelBuilder.Entity("AracKiralama.Models.Rental", b =>
@@ -723,7 +1088,7 @@ namespace AracKiralama.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("AracKiralama.Models.User", "User")
+                    b.HasOne("AracKiralama.Models.AppUser", "User")
                         .WithMany("Rentals")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -738,6 +1103,100 @@ namespace AracKiralama.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AracKiralama.Models.RentalLog", b =>
+                {
+                    b.HasOne("AracKiralama.Models.Rental", "Rental")
+                        .WithMany("Logs")
+                        .HasForeignKey("RentalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Rental");
+                });
+
+            modelBuilder.Entity("AracKiralama.Models.Review", b =>
+                {
+                    b.HasOne("AracKiralama.Models.Car", "Car")
+                        .WithMany("Reviews")
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AracKiralama.Models.Rental", "Rental")
+                        .WithOne("Review")
+                        .HasForeignKey("AracKiralama.Models.Review", "RentalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AracKiralama.Models.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Car");
+
+                    b.Navigation("Rental");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+                {
+                    b.HasOne("AracKiralama.Models.AppRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.HasOne("AracKiralama.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.HasOne("AracKiralama.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.HasOne("AracKiralama.Models.AppRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AracKiralama.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.HasOne("AracKiralama.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AracKiralama.Models.AppUser", b =>
+                {
+                    b.Navigation("Rentals");
+                });
+
             modelBuilder.Entity("AracKiralama.Models.Brand", b =>
                 {
                     b.Navigation("Cars");
@@ -746,6 +1205,7 @@ namespace AracKiralama.Migrations
             modelBuilder.Entity("AracKiralama.Models.Car", b =>
                 {
                     b.Navigation("Rentals");
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("AracKiralama.Models.Category", b =>
@@ -753,9 +1213,10 @@ namespace AracKiralama.Migrations
                     b.Navigation("Cars");
                 });
 
-            modelBuilder.Entity("AracKiralama.Models.User", b =>
+            modelBuilder.Entity("AracKiralama.Models.Rental", b =>
                 {
-                    b.Navigation("Rentals");
+                    b.Navigation("Logs");
+                    b.Navigation("Review");
                 });
 #pragma warning restore 612, 618
         }

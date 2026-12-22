@@ -1,189 +1,259 @@
-using AracKiralama.Helpers;                                     // Helpers klasöründeki yardımcı sınıfları kullanacağım
-using AracKiralama.Models;                                      // Models klasöründeki sınıfları (tablolar) kullanacağım
-using AracKiralama.Repositories;                                // Repositories klasöründeki sınıfları kullanacağım
-using AracKiralama.ViewModels;                                  // ViewModels klasöründeki sınıfları kullanacağım
-using AspNetCoreHero.ToastNotification.Abstractions;            // Bildirim servisi (INotyfService) buradan gelir
-using AutoMapper;                                               // AutoMapper paketini kullanacağım
-using Microsoft.AspNetCore.Authorization;                       // [Authorize] yetki etiketi buradan gelir
-using Microsoft.AspNetCore.Mvc;                                 // Controller, View, IActionResult buradan gelir
-using Microsoft.AspNetCore.Mvc.Rendering;                       // Açılır liste elemanı (SelectListItem) buradan gelir
+﻿using AracKiralama.Models;
+using AracKiralama.Repositories;
+using AracKiralama.ViewModels;
+using AspNetCoreHero.ToastNotification.Abstractions;
+using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace AracKiralama.Controllers                              // Bu dosya AracKiralama.Controllers grubuna (klasörüne) ait
+namespace AracKiralama.Controllers
 {
-    // Çalışan (personel) işlemleri. Sadece Admin.
-    [Authorize(Roles = "Admin")]                                // Buraya sadece Yönetici girebilir
-    public class EmployeeController : Controller                // Controller'dan kalıtım: View(), RedirectToAction() gibi metotlar buradan gelir
+    [Authorize(Roles = "Admin")]
+    public class EmployeeController : Controller
     {
-        private readonly EmployeeRepository _employeeRepository;  // EmployeeRepository nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly LocationRepository _locationRepository;  // LocationRepository nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly IMapper _mapper;                       // IMapper nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly INotyfService _notyf;                  // INotyfService nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly IConfiguration _config;                // IConfiguration nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
+        private readonly EmployeeRepository _employeeRepository;
+        private readonly LocationRepository _locationRepository;
+        private readonly IMapper _mapper;
+        private readonly INotyfService _notyf;
+        private readonly UserManager<AppUser> _userManager;
 
-        public EmployeeController(EmployeeRepository employeeRepository, LocationRepository locationRepository, IMapper mapper, INotyfService notyf, IConfiguration config)  // Yapıcı metot. config = appsettings.json'u okumak için (parola tuzu orada)
+        public EmployeeController(EmployeeRepository employeeRepository, LocationRepository locationRepository, IMapper mapper,
+                                  INotyfService notyf, UserManager<AppUser> userManager)
         {
-            _config = config;                                   // ASP.NET'in verdiği nesneyi değişkende sakla
-            _employeeRepository = employeeRepository;           // ASP.NET'in verdiği nesneyi değişkende sakla
-            _locationRepository = locationRepository;           // ASP.NET'in verdiği nesneyi değişkende sakla
-            _mapper = mapper;                                   // ASP.NET'in verdiği nesneyi değişkende sakla
-            _notyf = notyf;                                     // ASP.NET'in verdiği nesneyi değişkende sakla
+            _userManager = userManager;
+            _employeeRepository = employeeRepository;
+            _locationRepository = locationRepository;
+            _mapper = mapper;
+            _notyf = notyf;
         }
 
-        public async Task<IActionResult> Index()                // LİSTELE: /Employee/Index sayfası
+        public async Task<IActionResult> Index()
         {
-            var employees = await _employeeRepository.GetAllWithLocationAsync();  // Bütün çalışanları şube bilgisiyle getir
-            return View(_mapper.Map<List<EmployeeModel>>(employees));   // LocationName otomatik dolar
+            var employees = await _employeeRepository.GetAllWithLocationAsync();
+            return View(_mapper.Map<List<EmployeeModel>>(employees));
         }
 
-        public async Task<IActionResult> Add()                  // GET: boş ekleme formunu göster
+        public async Task<IActionResult> Add()
         {
-            await LoadDropDowns();                              // Formdaki açılır listeleri (dropdown) doldur
-            return View(new EmployeeModel { IsActive = true });  // "Aktif" kutusu işaretli boş form göster
+            await LoadDropDowns();
+            return View(new EmployeeModel { IsActive = true });
         }
 
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Add(EmployeeModel form)  // POST: çalışan ekleme formu gönderildi
+        [HttpPost]
+        public async Task<IActionResult> Add(EmployeeModel form)
         {
-            // Yeni çalışanın giriş yapabilmesi için parola zorunlu
-            if (string.IsNullOrEmpty(form.Password))            // Parola boş bırakıldıysa
+            if (string.IsNullOrEmpty(form.Password))
             {
-                ModelState.AddModelError("Password", "Çalışanın giriş yapabilmesi için parola belirleyiniz!");  // Parola kutusunun altına hata mesajı ekle
+                ModelState.AddModelError("Password", "Çalışanın giriş yapabilmesi için parola belirleyiniz!");
             }
 
-            if (!ModelState.IsValid)                            // Formda kurala uymayan alan varsa ([Required] vb.)
+            if (!ModelState.IsValid)
             {
-                await LoadDropDowns();                          // Formdaki açılır listeleri (dropdown) doldur
-                return View(form);                              // Sayfayı göster ve form verisini sayfaya gönder
+                await LoadDropDowns();
+                return View(form);
             }
 
-            if (_employeeRepository.Where(e => e.Email == form.Email).Any())  // Bu e-postayla kayıtlı çalışan var mı?
+            if (_employeeRepository.Where(e => e.Email == form.Email).Any())
             {
-                _notyf.Error("Bu e-posta adresiyle kayıtlı bir çalışan var!");  // Sağ altta KIRMIZI hata bildirimi göster
-                await LoadDropDowns();                          // Formdaki açılır listeleri (dropdown) doldur
-                return View(form);                              // Sayfayı göster ve form verisini sayfaya gönder
+                _notyf.Error("Bu e-posta adresiyle kayıtlı bir çalışan var!");
+                await LoadDropDowns();
+                return View(form);
             }
 
-            var employee = new Employee();                      // Boş bir Employee nesnesi oluştur
-            employee.FullName = form.FullName;                  // Formdan gelen adı soyadı kayda aktar
-            employee.Position = form.Position;                  // Görevini aktar
-            employee.Phone = form.Phone;                        // Telefonunu aktar
-            employee.Email = form.Email;                        // E-postasını aktar (çalışan bununla giriş yapar)
-            employee.Password = HashPassword(form.Password!);   // Parolayı şifreleyerek kaydediyoruz
-            employee.HireDate = form.HireDate;                  // İşe başlama tarihini aktar
-            employee.Salary = form.Salary;                      // Maaşını aktar
-            employee.LocationId = form.LocationId;              // Şubesini aktar
-            employee.IsActive = form.IsActive;                  // Aktif/pasif durumunu aktar
-            employee.Created = DateTime.Now;                    // Eklenme tarihi = şu an
-            employee.Updated = DateTime.Now;                    // Güncellenme tarihi = şu an
-            await _employeeRepository.AddAsync(employee);       // Veritabanına EKLE (INSERT)
-
-            _notyf.Success("Çalışan Eklendi");                  // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
-        }
-
-        public async Task<IActionResult> Update(int id)         // GET: /Update/3 gibi adreste id=3 gelir, dolu formu göster
-        {
-            var employee = await _employeeRepository.GetByIdAsync(id);  // Id'si id olan kaydı veritabanından bul (yoksa null)
-            if (employee == null) return NotFound();            // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
-
-            await LoadDropDowns();                              // Formdaki açılır listeleri (dropdown) doldur
-            var model = _mapper.Map<EmployeeModel>(employee);   // Çalışanı EmployeeModel'e çevir
-            model.Password = null;   // Şifreli parolayı forma göndermiyoruz
-            return View(model);                                 // Formu, girilen bilgiler ve hata mesajlarıyla birlikte geri göster
-        }
-
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Update(EmployeeModel form)  // POST: çalışan güncelleme formu gönderildi
-        {
-            if (!ModelState.IsValid)                            // Formda kurala uymayan alan varsa ([Required] vb.)
+            var account = new AppUser
             {
-                await LoadDropDowns();                          // Formdaki açılır listeleri (dropdown) doldur
-                return View(form);                              // Sayfayı göster ve form verisini sayfaya gönder
+                UserName = form.Email,
+                Email = form.Email,
+                EmailConfirmed = true,
+                FullName = form.FullName,
+                PhoneNumber = form.Phone,
+                IsActive = form.IsActive,
+                Created = DateTime.Now,
+                Updated = DateTime.Now
+            };
+            var result = await _userManager.CreateAsync(account, form.Password!);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError("", HomeController.IdentityErrorTr(error));
+                }
+                await LoadDropDowns();
+                return View(form);
+            }
+            await _userManager.AddToRoleAsync(account, "Calisan");
+
+            var employee = new Employee();
+            employee.FullName = form.FullName;
+            employee.Position = form.Position;
+            employee.Phone = form.Phone;
+            employee.Email = form.Email;
+            employee.AppUserId = account.Id;
+            employee.HireDate = form.HireDate;
+            employee.Salary = form.Salary;
+            employee.LocationId = form.LocationId;
+            employee.IsActive = form.IsActive;
+            employee.Created = DateTime.Now;
+            employee.Updated = DateTime.Now;
+            await _employeeRepository.AddAsync(employee);
+
+            _notyf.Success("Çalışan Eklendi");
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> Update(int id)
+        {
+            var employee = await _employeeRepository.GetByIdAsync(id);
+            if (employee == null) return NotFound();
+
+            await LoadDropDowns();
+            var model = _mapper.Map<EmployeeModel>(employee);
+            model.Password = null;
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Update(EmployeeModel form)
+        {
+            if (!ModelState.IsValid)
+            {
+                await LoadDropDowns();
+                return View(form);
             }
 
-            var employee = await _employeeRepository.GetByIdAsync(form.Id);  // Id'si form.Id olan kaydı veritabanından bul (yoksa null)
-            if (employee == null) return NotFound();            // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var employee = await _employeeRepository.GetByIdAsync(form.Id);
+            if (employee == null) return NotFound();
 
-            employee.FullName = form.FullName;                  // Formdan gelen adı soyadı kayda aktar
-            employee.Position = form.Position;                  // Görevini aktar
-            employee.Phone = form.Phone;                        // Telefonunu aktar
-            employee.Email = form.Email;                        // E-postasını aktar (çalışan bununla giriş yapar)
-            employee.HireDate = form.HireDate;                  // İşe başlama tarihini aktar
-            employee.Salary = form.Salary;                      // Maaşını aktar
-            employee.LocationId = form.LocationId;              // Şubesini aktar
-            employee.IsActive = form.IsActive;                  // Aktif/pasif durumunu aktar
-            employee.Updated = DateTime.Now;                    // Güncellenme tarihi = şu an
-            await _employeeRepository.UpdateAsync(employee);    // Veritabanında GÜNCELLE (UPDATE)
+            employee.FullName = form.FullName;
+            employee.Position = form.Position;
+            employee.Phone = form.Phone;
+            employee.Email = form.Email;
+            employee.HireDate = form.HireDate;
+            employee.Salary = form.Salary;
+            employee.LocationId = form.LocationId;
+            employee.IsActive = form.IsActive;
+            employee.Updated = DateTime.Now;
+            await _employeeRepository.UpdateAsync(employee);
 
-            _notyf.Success("Çalışan Güncellendi");              // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
-        }
-
-        // ---------------- Çalışanın şifresini belirleme ----------------
-        public async Task<IActionResult> Password(int id)       // GET: çalışanın parolasını belirleme sayfası
-        {
-            var employee = await _employeeRepository.GetByIdAsync(id);  // Id'si id olan kaydı veritabanından bul (yoksa null)
-            if (employee == null) return NotFound();            // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
-
-            var model = new EmployeePasswordModel { Id = employee.Id, FullName = employee.FullName, Email = employee.Email };  // Sayfaya çalışanın Id, ad ve e-postasını gönder
-            return View(model);                                 // Formu, girilen bilgiler ve hata mesajlarıyla birlikte geri göster
-        }
-
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Password(EmployeePasswordModel form)  // POST: yeni parola gönderildi
-        {
-            var employee = await _employeeRepository.GetByIdAsync(form.Id);  // Id'si form.Id olan kaydı veritabanından bul (yoksa null)
-            if (employee == null) return NotFound();            // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
-
-            if (!ModelState.IsValid)                            // Formda kurala uymayan alan varsa ([Required] vb.)
+            var account = await GetAccount(employee);
+            if (account != null)
             {
-                form.FullName = employee.FullName;              // Hata olursa sayfada adı görünsün diye geri doldur
-                form.Email = employee.Email;                    // E-postayı da geri doldur
-                return View(form);                              // Sayfayı göster ve form verisini sayfaya gönder
+                account.FullName = form.FullName;
+                account.Email = form.Email;
+                account.UserName = form.Email;
+                account.PhoneNumber = form.Phone;
+                account.IsActive = form.IsActive;
+                account.Updated = DateTime.Now;
+                var result = await _userManager.UpdateAsync(account);
+                if (!result.Succeeded)
+                {
+                    _notyf.Warning("Giriş hesabı güncellenemedi: " + HomeController.IdentityErrorTr(result.Errors.First()));
+                }
             }
 
-            employee.Password = HashPassword(form.Password);    // Yeni parolayı ŞİFRELEYİP kaydet
-            employee.Updated = DateTime.Now;                    // Güncellenme tarihi = şu an
-            await _employeeRepository.UpdateAsync(employee);    // Veritabanında GÜNCELLE (UPDATE)
-
-            _notyf.Success(employee.FullName + " için yeni parola kaydedildi.");  // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
+            _notyf.Success("Çalışan Güncellendi");
+            return RedirectToAction("Index");
         }
 
-        public async Task<IActionResult> Delete(int id)         // GET: "Silmek istediğinize emin misiniz?" sayfası
+        public async Task<IActionResult> Password(int id)
         {
-            var employees = await _employeeRepository.GetAllWithLocationAsync();  // Bütün çalışanları şube bilgisiyle getir
-            var employee = employees.FirstOrDefault(e => e.Id == id);  // Listeden Id'si eşleşen çalışanı bul (yoksa null)
-            if (employee == null) return NotFound();            // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var employee = await _employeeRepository.GetByIdAsync(id);
+            if (employee == null) return NotFound();
 
-            return View(_mapper.Map<EmployeeModel>(employee));  // Çalışanı ViewModel'e çevirip sayfada göster
+            var model = new EmployeePasswordModel { Id = employee.Id, FullName = employee.FullName, Email = employee.Email };
+            return View(model);
         }
 
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Delete(EmployeeModel form)  // POST: çalışan silme
+        [HttpPost]
+        public async Task<IActionResult> Password(EmployeePasswordModel form)
         {
-            await _employeeRepository.DeleteAsync(form.Id);     // Veritabanından SİL (DELETE)
-            _notyf.Success("Çalışan Silindi");                  // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
-        }
+            var employee = await _employeeRepository.GetByIdAsync(form.Id);
+            if (employee == null) return NotFound();
 
-        private string HashPassword(string password)            // Parolayı şifreleyen yardımcı metot
-        {
-            var salt = _config.GetValue<string>("AppSettings:MD5Salt") ?? "";  // Tuzu appsettings.json'dan oku (AppSettings > MD5Salt). Yoksa boş
-            return PasswordHelper.MD5Hash(password, salt);      // PasswordHelper ile parola + tuzu MD5'le şifrele
-        }
-
-        // Formdaki açılır listeler (şube ve görev)
-        private async Task LoadDropDowns()                      // Formdaki açılır listeleri (dropdown) dolduran yardımcı metot
-        {
-            var locations = await _locationRepository.GetAllAsync();  // Tablodaki bütün kayıtları getir
-            ViewBag.Locations = locations.Where(l => l.IsActive).Select(l => new SelectListItem  // Aktif şubeleri açılır liste elemanına çevir:
+            if (!ModelState.IsValid)
             {
-                Text = l.Name,                                  // Görünen yazı = şube adı
-                Value = l.Id.ToString()                         // Gönderilen değer = şube Id'si
-            }).ToList();                                        // Listeye çevir
+                form.FullName = employee.FullName;
+                form.Email = employee.Email;
+                return View(form);
+            }
 
-            ViewBag.Positions = new SelectList(new[] { "Şube Müdürü", "Satış Danışmanı", "Teslim Görevlisi", "Teknisyen", "Muhasebe" });  // Görev seçenekleri
+            var account = await GetAccount(employee);
+            if (account == null)
+            {
+                account = new AppUser
+                {
+                    UserName = employee.Email, Email = employee.Email, EmailConfirmed = true, FullName = employee.FullName,
+                    PhoneNumber = employee.Phone, IsActive = employee.IsActive, Created = DateTime.Now, Updated = DateTime.Now
+                };
+                var create = await _userManager.CreateAsync(account, form.Password);
+                if (!create.Succeeded)
+                {
+                    _notyf.Error(HomeController.IdentityErrorTr(create.Errors.First()));
+                    return RedirectToAction("Index");
+                }
+                await _userManager.AddToRoleAsync(account, "Calisan");
+                employee.AppUserId = account.Id;
+                employee.Updated = DateTime.Now;
+                await _employeeRepository.UpdateAsync(employee);
+            }
+            else
+            {
+                await _userManager.RemovePasswordAsync(account);
+                var add = await _userManager.AddPasswordAsync(account, form.Password);
+                if (!add.Succeeded)
+                {
+                    _notyf.Error(HomeController.IdentityErrorTr(add.Errors.First()));
+                    return RedirectToAction("Index");
+                }
+            }
+
+            _notyf.Success(employee.FullName + " için yeni parola kaydedildi.");
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> Delete(int id)
+        {
+            var employees = await _employeeRepository.GetAllWithLocationAsync();
+            var employee = employees.FirstOrDefault(e => e.Id == id);
+            if (employee == null) return NotFound();
+
+            return View(_mapper.Map<EmployeeModel>(employee));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Delete(EmployeeModel form)
+        {
+            var employee = await _employeeRepository.GetByIdAsync(form.Id);
+            if (employee == null) return NotFound();
+
+            var account = await GetAccount(employee);
+            await _employeeRepository.DeleteAsync(form.Id);
+            if (account != null)
+            {
+                await _userManager.DeleteAsync(account);
+            }
+            _notyf.Success("Çalışan Silindi");
+            return RedirectToAction("Index");
+        }
+
+        private async Task<AppUser?> GetAccount(Employee employee)
+        {
+            if (employee.AppUserId == null) return null;
+            return await _userManager.FindByIdAsync(employee.AppUserId.Value.ToString());
+        }
+
+        private async Task LoadDropDowns()
+        {
+            var locations = await _locationRepository.GetAllAsync();
+            ViewBag.Locations = locations.Where(l => l.IsActive).Select(l => new SelectListItem
+            {
+                Text = l.Name,
+                Value = l.Id.ToString()
+            }).ToList();
+
+            ViewBag.Positions = new SelectList(new[] { "Şube Müdürü", "Satış Danışmanı", "Teslim Görevlisi", "Teknisyen", "Muhasebe" });
         }
     }
 }

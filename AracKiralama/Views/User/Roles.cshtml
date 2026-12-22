@@ -1,0 +1,32 @@
+@model UserRolesModel
+@{
+    ViewData["Title"] = "Rol Atama";
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header"><h5 class="m-0 font-weight-bold text-primary">Rol Atama</h5></div>
+            <div class="card-body">
+                <p><b>@Model.FullName</b> <span class="text-gray-500">(@Model.UserName)</span> kullanıcısının rollerini seçiniz.</p>
+                <form asp-action="Roles" method="post">
+                    <input type="hidden" asp-for="UserId" />
+                    @for (int i = 0; i < Model.Roles.Count; i++)
+                    {
+                        <label class="ek-hizmet">
+                            <input type="hidden" asp-for="Roles[i].Name" />
+                            <input type="checkbox" asp-for="Roles[i].Selected" />
+                            <span>
+                                <b>@Model.Roles[i].Name</b><br />
+                                <small class="text-gray-500">@Model.Roles[i].Description</small>
+                            </span>
+                        </label>
+                    }
+                    <p class="small text-gray-500">Rol değişikliği kullanıcının bir sonraki girişinde (en geç 30 dakika içinde) geçerli olur.</p>
+                    <input type="submit" value="Kaydet" class="btn btn-primary" />
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

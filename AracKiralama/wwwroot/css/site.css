@@ -1,19 +1,13 @@
-/* =========================================================
-   DRIVO - Kahve tonlarında renk paleti
-   Bütün renkler burada tanımlı; değiştirmek için sadece
-   aşağıdaki değişkenleri değiştirmek yeterli.
-   ========================================================= */
 :root {
-    --espresso: #2b1b14;     /* en koyu: menü, üst bar */
-    --kahve: #4e342e;        /* koyu kahve */
-    --ana-renk: #8d5b3d;     /* ana renk: butonlar, başlıklar */
-    --ana-koyu: #6f4529;     /* butonun üzerine gelince */
-    --karamel: #c8894f;      /* vurgu rengi: ikonlar, seçili menü */
-    --latte: #e9dccb;        /* açık kahve: kenarlıklar */
-    --krem: #f7f1ea;         /* sayfa arka planı */
+    --espresso: #2b1b14;
+    --kahve: #4e342e;
+    --ana-renk: #8d5b3d;
+    --ana-koyu: #6f4529;
+    --karamel: #c8894f;
+    --latte: #e9dccb;
+    --krem: #f7f1ea;
 }
 
-/* ---------- Genel ---------- */
 body, #content-wrapper {
     background-color: var(--krem) !important;
 }
@@ -46,7 +40,6 @@ a:hover {
     color: var(--karamel) !important;
 }
 
-/* ---------- Butonlar ---------- */
 .btn-primary {
     background-color: var(--ana-renk);
     border-color: var(--ana-renk);
@@ -88,7 +81,6 @@ a:hover {
     color: #fff;
 }
 
-/* ---------- Rozetler ---------- */
 .badge-primary {
     background-color: var(--ana-renk);
 }
@@ -101,7 +93,6 @@ a:hover {
     background-color: var(--karamel);
 }
 
-/* ---------- Form ve tablolar ---------- */
 .form-control:focus {
     border-color: var(--karamel);
     box-shadow: 0 0 0 .2rem rgba(200, 137, 79, .25);
@@ -126,7 +117,6 @@ a:hover {
     border-bottom-color: var(--latte);
 }
 
-/* ---------- Yönetim paneli sol menü ---------- */
 .bg-gradient-primary {
     background-color: var(--espresso);
     background-image: linear-gradient(180deg, var(--kahve) 10%, var(--espresso) 100%);
@@ -147,7 +137,6 @@ a:hover {
     letter-spacing: .05rem;
 }
 
-/* Araç listesindeki küçük fotoğraflar */
 .car-thumb {
     width: 90px;
     height: 56px;
@@ -155,7 +144,6 @@ a:hover {
     border-radius: 6px;
 }
 
-/* AJAX müsaitlik kutusu */
 #sonucKutusu {
     display: none;
 }
@@ -165,7 +153,6 @@ a:hover {
     font-weight: 800;
 }
 
-/* ================= GENEL ARAYÜZ (vitrin) ================= */
 .site-body {
     background: var(--krem);
 }
@@ -185,7 +172,7 @@ a:hover {
 }
 
 .filtre-kutusu {
-    margin-top: -50px;
+    margin-top: 0;
     border: 0;
     border-radius: 12px;
 }
@@ -236,7 +223,6 @@ a:hover {
     color: var(--ana-koyu);
 }
 
-/* ---------- DriveGo logosu ---------- */
 .logo-ikon {
     height: 34px;
     width: auto;
@@ -258,3 +244,37 @@ a:hover {
 .sidebar-brand-text, .marka-yazi {
     text-transform: none;
 }
+
+.toast-alani { position: fixed; top: 80px; right: 20px; z-index: 2000; width: 330px; max-width: calc(100% - 40px); }
+.toast-kutu { animation: toastGir .3s ease-out; }
+@keyframes toastGir { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+
+.arama-kutusu { margin-top: -60px; position: relative; z-index: 5; border: 0; }
+.arama-kutusu .form-control { height: 46px; }
+.arama-kutusu .btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+.sart-listesi { list-style: none; padding: 0; margin: 0; }
+.sart-listesi li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--latte, #e9dccb); font-size: .9rem; }
+.sart-rozetleri span { display: inline-block; background: var(--krem, #f7f1ea); border-radius: 12px; padding: 2px 8px; margin: 2px 2px 0 0; font-size: .75rem; color: #5d4037; }
+.ek-hizmet { border: 1px solid var(--latte, #e9dccb); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; }
+.ek-hizmet input { margin-right: 10px; transform: scale(1.2); }
+.ek-hizmet .fiyat { margin-left: auto; font-weight: 700; white-space: nowrap; }
+.fiyat-dokum td { padding: 4px 0; }
+.rez-kodu { font-family: monospace; font-weight: 700; letter-spacing: 1px; }
+
+.surec { display: flex; justify-content: space-between; position: relative; }
+.surec::before { content: ""; position: absolute; top: 22px; left: 12%; right: 12%; height: 3px; background: #e5ddd3; z-index: 0; }
+.surec-adim { flex: 1; text-align: center; position: relative; z-index: 1; color: #9a8f86; }
+.surec-ikon { width: 46px; height: 46px; line-height: 46px; border-radius: 50%; margin: 0 auto 6px; background: #efe7dd; color: #9a8f86; font-size: 18px; }
+.surec-adim.tamam { color: #3e2723; }
+.surec-adim.tamam .surec-ikon { background: #8d5b3d; color: #fff; }
+
+.zaman-cizelgesi { list-style: none; padding-left: 0; margin: 0; }
+.zaman-cizelgesi li { position: relative; padding: 0 0 14px 22px; border-left: 2px solid #e5ddd3; margin-left: 6px; }
+.zaman-cizelgesi li:last-child { border-left-color: transparent; }
+.zaman-cizelgesi li::before { content: ""; position: absolute; left: -7px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #8d5b3d; border: 2px solid #fff; box-shadow: 0 0 0 1px #8d5b3d; }
+
+.yildizlar { color: #f0ad4e; }
+.yildiz-sec { display: inline-flex; flex-direction: row-reverse; }
+.yildiz-sec input { display: none; }
+.yildiz-sec label { font-size: 28px; color: #ddd; cursor: pointer; padding: 0 2px; margin: 0; }
+.yildiz-sec input:checked ~ label, .yildiz-sec label:hover, .yildiz-sec label:hover ~ label { color: #f0ad4e; }

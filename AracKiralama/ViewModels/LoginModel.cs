@@ -1,22 +1,21 @@
-using System.ComponentModel.DataAnnotations;                    // [Required], [Display] gibi doğrulama etiketleri buradan gelir
+using System.ComponentModel.DataAnnotations;
 
-namespace AracKiralama.ViewModels                               // Bu dosya AracKiralama.ViewModels grubuna (klasörüne) ait
+namespace AracKiralama.ViewModels
 {
-    public class LoginModel                                     // LoginModel adında bir sınıf (kalıp) tanımlıyorum
+    public class LoginModel
     {
-        [Display(Name = "Kullanıcı Adı / E-Posta")]             // Formda bu alanın etiketi "Kullanıcı Adı / E-Posta" yazar
-        [Required(ErrorMessage = "Kullanıcı Adı veya E-Posta Giriniz!")]  // Zorunlu alan. Boş bırakılırsa "Kullanıcı Adı veya E-Posta Giriniz!" hatası çıkar
-        public string UserName { get; set; } = "";              // Kullanıcı adı
+        [Display(Name = "Kullanıcı Adı / E-Posta")]
+        [Required(ErrorMessage = "Kullanıcı Adı veya E-Posta Giriniz!")]
+        public string UserName { get; set; } = "";
 
-        [Display(Name = "Parola")]                              // Formda bu alanın etiketi "Parola" yazar
-        [Required(ErrorMessage = "Parola Giriniz!")]            // Zorunlu alan. Boş bırakılırsa "Parola Giriniz!" hatası çıkar
-        public string Password { get; set; } = "";              // Parola (veritabanında şifreli saklanır)
+        [Display(Name = "Parola")]
+        [Required(ErrorMessage = "Parola Giriniz!")]
+        public string Password { get; set; } = "";
 
-        // Giriş türü: "Musteri", "Calisan" ya da "Yonetici"
-        [Display(Name = "Giriş Türü")]                          // Formda bu alanın etiketi "Giriş Türü" yazar
-        public string LoginType { get; set; } = "Musteri";      // Giriş türü: Musteri, Calisan ya da Yonetici
+        [Display(Name = "Giriş Türü")]
+        public string LoginType { get; set; } = "Musteri";
 
-        [Display(Name = "Beni Hatırla")]                        // Formda bu alanın etiketi "Beni Hatırla" yazar
-        public bool KeepMe { get; set; }                        // "Beni Hatırla" kutusu işaretli mi?
+        [Display(Name = "Beni Hatırla")]
+        public bool KeepMe { get; set; }
     }
 }

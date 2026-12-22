@@ -1,14 +1,15 @@
-namespace AracKiralama.ViewModels                               // Bu dosya AracKiralama.ViewModels grubuna (klasörüne) ait
+﻿namespace AracKiralama.ViewModels
 {
-    // Yönetim paneli ana sayfasındaki kartlar ve listeler
-    public class DashboardModel                                 // DashboardModel adında bir sınıf (kalıp) tanımlıyorum
+    public class DashboardModel
     {
-        public int TotalCars { get; set; }                      // Toplam araç sayısı
-        public int AvailableCars { get; set; }                  // Müsait araç sayısı
-        public int PendingRentals { get; set; }                 // Onay bekleyen kiralama sayısı
-        public decimal MonthlyIncome { get; set; }              // Bu ayın geliri
+        public int TotalCars { get; set; }
+        public int AvailableCars { get; set; }
+        public int PendingRentals { get; set; }
+        public decimal MonthlyIncome { get; set; }
+        public int RentedCars { get; set; }
+        public int LateReturns { get; set; }
 
-        public List<RentalModel> TodayPickups { get; set; } = new();   // Bugün teslim edilecekler
-        public List<RentalModel> TodayReturns { get; set; } = new();   // Bugün iade alınacaklar
+        public List<RentalModel> TodayPickups { get; set; } = new();
+        public List<RentalModel> TodayReturns { get; set; } = new();
     }
 }

@@ -1,22 +1,30 @@
-using AracKiralama.Models;                                      // Models klasöründeki sınıfları (tablolar) kullanacağım
-using AracKiralama.ViewModels;                                  // ViewModels klasöründeki sınıfları kullanacağım
-using AutoMapper;                                               // AutoMapper paketini kullanacağım
+﻿using AracKiralama.Models;
+using AracKiralama.ViewModels;
+using AutoMapper;
 
-namespace AracKiralama.Mapping                                  // Bu dosya AracKiralama.Mapping grubuna (klasörüne) ait
+namespace AracKiralama.Mapping
 {
-    // AutoMapper: Entity -> ViewModel dönüşümünde aynı isimli alanları otomatik kopyalar.
-    // (Car.Brand.Name -> CarModel.BrandName gibi alanları da kendisi doldurur.)
-    public class MapProfile : Profile                           // Profile'dan kalıtım: AutoMapper bu dosyayı kendisi bulur
+    public class MapProfile : Profile
     {
-        public MapProfile()                                     // Yapıcı metot: dönüşüm kuralları burada yazılır
+        public MapProfile()
         {
-            CreateMap<Brand, BrandModel>();                     // Brand nesnesini BrandModel'e çevirebilirsin: aynı isimli alanları otomatik kopyala
-            CreateMap<Category, CategoryModel>();               // Category nesnesini CategoryModel'e çevirebilirsin: aynı isimli alanları otomatik kopyala
-            CreateMap<Location, LocationModel>();               // Location nesnesini LocationModel'e çevirebilirsin: aynı isimli alanları otomatik kopyala
-            CreateMap<Employee, EmployeeModel>();               // Employee nesnesini EmployeeModel'e çevirebilirsin: aynı isimli alanları otomatik kopyala
-            CreateMap<Car, CarModel>();                         // Car nesnesini CarModel'e çevirebilirsin: aynı isimli alanları otomatik kopyala
-            CreateMap<Rental, RentalModel>();                   // Rental nesnesini RentalModel'e çevirebilirsin: aynı isimli alanları otomatik kopyala
-            CreateMap<User, UserModel>();                       // User nesnesini UserModel'e çevirebilirsin: aynı isimli alanları otomatik kopyala
+            CreateMap<Brand, BrandModel>();
+            CreateMap<Category, CategoryModel>();
+            CreateMap<Location, LocationModel>();
+            CreateMap<Employee, EmployeeModel>();
+
+            CreateMap<Car, CarModel>()
+                .ForMember(d => d.AvgRating, o => o.MapFrom(s => s.Reviews != null && s.Reviews.Any(v => v.IsActive) ? s.Reviews.Where(v => v.IsActive).Average(v => v.Rating) : 0))
+                .ForMember(d => d.ReviewCount, o => o.MapFrom(s => s.Reviews != null ? s.Reviews.Count(v => v.IsActive) : 0));
+            CreateMap<Rental, RentalModel>()
+                .ForMember(d => d.HasReview, o => o.MapFrom(s => s.Review != null));
+
+            CreateMap<AppUser, UserModel>()
+                .ForMember(d => d.Phone, o => o.MapFrom(s => s.PhoneNumber))
+                .ForMember(d => d.Roles, o => o.Ignore());
+
+            CreateMap<AppRole, RoleModel>()
+                .ForMember(d => d.UserCount, o => o.Ignore());
         }
     }
 }

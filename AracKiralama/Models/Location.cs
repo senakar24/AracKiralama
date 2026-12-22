@@ -1,12 +1,10 @@
-namespace AracKiralama.Models                                   // Bu dosya AracKiralama.Models grubuna (klasörüne) ait
+namespace AracKiralama.Models
 {
-    // Şube / teslim noktası (Havalimanı, Şehir Merkezi ...).
-    // Kiralamada aracın alınacağı ve iade edileceği yer olarak kullanılır.
-    public class Location : BaseEntity                          // Location tablosu. BaseEntity'den kalıtım: Id, IsActive, Created, Updated burada da var
+    public class Location : BaseEntity
     {
-        public string Name { get; set; } = "";                  // Ad
-        public string City { get; set; } = "";                  // Şehir
-        public string Address { get; set; } = "";               // Adres
-        public string Phone { get; set; } = "";                 // Telefon numarası
+        public string Name { get; set; } = "";
+        public string City { get; set; } = "";
+        public string Address { get; set; } = "";
+        public string Phone { get; set; } = "";
     }
 }

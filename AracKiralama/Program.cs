@@ -1,85 +1,98 @@
-using System.Reflection;                                        // Projedeki sınıfları otomatik bulmak için (AutoMapper kullanır)
-using AracKiralama.Models;                                      // Models klasöründeki sınıfları (tablolar) kullanacağım
-using AracKiralama.Repositories;                                // Repositories klasöründeki sınıfları kullanacağım
-using AspNetCoreHero.ToastNotification;                         // Notyf bildirim paketini kullanacağım
-using AspNetCoreHero.ToastNotification.Extensions;              // Notyf'in UseNotyf() metodu buradan gelir
-using Microsoft.AspNetCore.Authentication.Cookies;              // Cookie ile giriş sistemi buradan gelir
-using Microsoft.EntityFrameworkCore;                            // EF Core (veritabanı aracı) buradan gelir
-using Microsoft.Extensions.FileProviders;                       // Dosya sağlayıcı (PhysicalFileProvider) buradan gelir
+using System.Reflection;
+using AracKiralama.Helpers;
+using AracKiralama.Hubs;
+using AracKiralama.Models;
+using AracKiralama.Repositories;
+using AspNetCoreHero.ToastNotification;
+using AspNetCoreHero.ToastNotification.Extensions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 
-var builder = WebApplication.CreateBuilder(args);               // Uygulamayı kurmaya başla. builder = kurucu
+var builder = WebApplication.CreateBuilder(args);
 
-// 1) MVC
-builder.Services.AddControllersWithViews();                     // MVC yapısını (Controller + View) aç
+builder.Services.AddControllersWithViews();
 
-// 2) Repository'ler (her istekte yeni bir nesne: AddScoped)
-builder.Services.AddScoped(typeof(GenericRepository<>));        // GenericRepository'yi her tablo için kullanılabilecek şekilde kaydet
-builder.Services.AddScoped<BrandRepository>();                  // BrandRepository'yi kaydet. Bir Controller isterse ASP.NET oluşturup verir (her istekte yeni nesne)
-builder.Services.AddScoped<CategoryRepository>();               // CategoryRepository'yi kaydet. Bir Controller isterse ASP.NET oluşturup verir (her istekte yeni nesne)
-builder.Services.AddScoped<CarRepository>();                    // CarRepository'yi kaydet. Bir Controller isterse ASP.NET oluşturup verir (her istekte yeni nesne)
-builder.Services.AddScoped<LocationRepository>();               // LocationRepository'yi kaydet. Bir Controller isterse ASP.NET oluşturup verir (her istekte yeni nesne)
-builder.Services.AddScoped<EmployeeRepository>();               // EmployeeRepository'yi kaydet. Bir Controller isterse ASP.NET oluşturup verir (her istekte yeni nesne)
-builder.Services.AddScoped<RentalRepository>();                 // RentalRepository'yi kaydet. Bir Controller isterse ASP.NET oluşturup verir (her istekte yeni nesne)
-builder.Services.AddScoped<UserRepository>();                   // UserRepository'yi kaydet. Bir Controller isterse ASP.NET oluşturup verir (her istekte yeni nesne)
+builder.Services.AddScoped(typeof(GenericRepository<>));
+builder.Services.AddScoped<BrandRepository>();
+builder.Services.AddScoped<CategoryRepository>();
+builder.Services.AddScoped<CarRepository>();
+builder.Services.AddScoped<LocationRepository>();
+builder.Services.AddScoped<EmployeeRepository>();
+builder.Services.AddScoped<RentalRepository>();
 
-// 3) Veritabanı bağlantısı (appsettings.json -> ConnectionStrings:sqlCon)
-builder.Services.AddDbContext<AppDbContext>(opt =>              // Veritabanı bağlantısını (AppDbContext) kaydet
+builder.Services.AddDbContext<AppDbContext>(opt =>
 {
-    opt.UseSqlServer(builder.Configuration.GetConnectionString("sqlCon"));  // SQL Server kullan. Bağlantı bilgisini appsettings.json'daki "sqlCon"dan oku
+    opt.UseSqlServer(builder.Configuration.GetConnectionString("sqlCon"));
 });
 
-// 4) AutoMapper (Entity <-> ViewModel dönüşümü) ve Notyf (bildirim kutuları)
-builder.Services.AddAutoMapper(cfg => { }, Assembly.GetExecutingAssembly());  // AutoMapper'ı aç. Projedeki MapProfile dosyasını kendisi bulur
-builder.Services.AddNotyf(config =>                             // Sağ altta çıkan bildirim kutularını (Notyf) aç
+builder.Services.AddIdentity<AppUser, AppRole>(opt =>
 {
-    config.DurationInSeconds = 5;                               // Bildirim 5 saniye ekranda kalsın
-    config.IsDismissable = true;                                // Çarpıya basınca kapanabilsin
-    config.Position = NotyfPosition.BottomRight;                // Bildirim sağ altta çıksın
+    opt.Password.RequiredLength = 6;
+    opt.Password.RequireDigit = false;
+    opt.Password.RequireLowercase = false;
+    opt.Password.RequireUppercase = false;
+    opt.Password.RequireNonAlphanumeric = false;
+    opt.User.RequireUniqueEmail = true;
+    opt.Lockout.MaxFailedAccessAttempts = 5;
+    opt.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
+
+builder.Services.AddScoped<IUserClaimsPrincipalFactory<AppUser>, AppClaimsFactory>();
+
+builder.Services.ConfigureApplicationCookie(opt =>
+{
+    opt.Cookie.Name = "DriveGoCookie";
+    opt.ExpireTimeSpan = TimeSpan.FromDays(3);
+    opt.LoginPath = "/Home/Login";
+    opt.LogoutPath = "/Home/Logout";
+    opt.AccessDeniedPath = "/Home/AccessDenied";
+    opt.SlidingExpiration = true;
 });
 
-// 5) Cookie bazlı oturum açma
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)  // Giriş sistemini aç. Kim olduğun bilgisi cookie'de tutulsun
-    .AddCookie(opt =>                                           // Cookie ayarları:
-    {
-        opt.Cookie.Name = "AracKiralamaCookie";                 // Tarayıcıdaki cookie'nin adı
-        opt.ExpireTimeSpan = TimeSpan.FromDays(3);              // Giriş 3 gün geçerli
-        opt.LoginPath = "/Home/Login";                          // Giriş yapmamış biri korumalı sayfaya girerse buraya gönder
-        opt.LogoutPath = "/Home/Logout";                        // Çıkış adresi
-        opt.AccessDeniedPath = "/Home/AccessDenied";            // Yetkisi olmayan girerse "Erişim Engellendi" sayfasına gönder
-        opt.SlidingExpiration = false;                          // Kullanıldıkça süre uzamasın
-    });
+builder.Services.AddSignalR();
 
-// 6) wwwroot klasörüne fotoğraf kaydetmek için dosya sağlayıcı
-builder.Services.AddSingleton<IFileProvider>(new PhysicalFileProvider(Directory.GetCurrentDirectory()));  // Dosya sağlayıcıyı kaydet (proje klasöründeki dosyalara erişmek için)
-
-var app = builder.Build();                                      // Kayıtlar bitti, uygulamayı oluştur
-
-// Uygulama açılırken veritabanına henüz uygulanmamış migration varsa uygular.
-// (Paket Yöneticisi Konsolundaki "Update-Database" komutunun yaptığı işin aynısı)
-using (var scope = app.Services.CreateScope())                  // Geçici bir çalışma alanı aç (işi bitince kapanır)
+builder.Services.AddAutoMapper(cfg => { }, Assembly.GetExecutingAssembly());
+builder.Services.AddNotyf(config =>
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();  // Veritabanı nesnesini al
-    db.Database.Migrate();                                      // Uygulanmamış migration varsa veritabanına uygula (Update-Database'in aynısı)
+    config.DurationInSeconds = 5;
+    config.IsDismissable = true;
+    config.Position = NotyfPosition.BottomRight;
+});
+
+builder.Services.AddSingleton<IFileProvider>(new PhysicalFileProvider(Directory.GetCurrentDirectory()));
+
+var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
 }
 
-if (!app.Environment.IsDevelopment())                           // Geliştirme ortamında DEĞİLSEK (site yayındaysa)
+if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");                     // Hata olursa kullanıcıya /Home/Error sayfasını göster
-    app.UseHsts();                                              // Tarayıcıya "bu siteye hep https ile gel" de
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
 }
 
-app.UseHttpsRedirection();                                      // http:// ile gireni https:// adresine yönlendir
-app.UseStaticFiles();                                           // wwwroot'taki CSS, JS ve resim dosyalarını sunabil
+app.UseHttpsRedirection();
+app.UseStaticFiles();
 
-app.UseRouting();                                               // Adrese bakıp hangi Controller'a gidileceğini bul
+app.UseRouting();
 
-app.UseAuthentication(); // Kimsin? (cookie okunur)
-app.UseAuthorization();  // Yetkin var mı? ([Authorize] kontrolü)
+app.UseAuthentication();
+app.UseAuthorization();
 
-app.UseNotyf();                                                 // Bildirim kutularını sayfalara ekle
+app.UseNotyf();
 
-app.MapControllerRoute(                                         // Adres kalıbını tanımla:
-    name: "default",                                            // Kalıbın adı
-    pattern: "{controller=Home}/{action=Index}/{id?}");         // /Car/Update/3 = CarController > Update metodu, id=3. Adres boşsa Home/Index açılır
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
-app.Run();                                                      // Uygulamayı başlat ve gelen istekleri dinle
+app.MapHub<NotificationHub>("/bildirimHub");
+
+app.Run();

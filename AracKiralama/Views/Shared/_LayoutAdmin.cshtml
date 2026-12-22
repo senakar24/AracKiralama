@@ -1,241 +1,289 @@
-<!DOCTYPE html>                                             @* Bu bir HTML5 sayfasıdır *@
-<html lang="tr">                                            @* HTML sayfasının başlangıcı, dil Türkçe *@
+﻿@inject AracKiralama.Repositories.RentalRepository RentalRepo
+@{
+    bool personel = User.IsInRole("Admin") || User.IsInRole("Calisan");
 
-<head>                                                      @* Sayfanın görünmeyen ayarları (başlık, CSS) burada *@
-    <meta charset="utf-8">                                  @* Türkçe karakterler düzgün görünsün (UTF-8) *@
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">   @* Internet Explorer uyumluluğu *@
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">  @* Telefonda da düzgün görünsün (mobil uyum) *@
+    int bekleyen = personel ? RentalRepo.Where(r => r.Status == "Beklemede").Count() : 0;
+}
+<!DOCTYPE html>
+<html lang="tr">
 
-    <title>@(ViewData["Title"] ?? "DriveGo") - DriveGo Yönetim</title>  @* Tarayıcı sekmesinde yazan başlık *@
-    <link rel="icon" type="image/png" href="~/img/favicon.png">  @* Tarayıcı sekmesindeki küçük logo *@
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
-    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">  @* Stil (CSS) dosyasını yükle: all.min.css *@
-    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">  @* Stil (CSS) dosyasını yükle: css *@
-    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">  @* Stil (CSS) dosyasını yükle: sb-admin-2.min.css *@
-    <link href="~/sbadmin/vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet">  @* Stil (CSS) dosyasını yükle: dataTables.bootstrap4.min.css *@
-    <link href="~/css/site.css" rel="stylesheet">           @* Stil (CSS) dosyasını yükle: site.css *@
+    <title>@(ViewData["Title"] ?? "DriveGo") - DriveGo Yönetim</title>
+    <link rel="icon" type="image/png" href="~/img/favicon.png">
+
+    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
+    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/sbadmin/vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet">
+    <link href="~/css/site.css" rel="stylesheet">
 </head>
 
-<body id="page-top">                                        @* Sayfanın görünen kısmı burada başlar *@
+<body id="page-top">
 
-    <div id="wrapper">                                      @* Bütün sayfayı saran kutu *@
+    <div id="wrapper">
 
-        <!-- ================= SOL MENÜ ================= -->
-        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">  @* Sol menü (sidebar) *@
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" asp-controller="@(User.IsInRole("Uye") ? "Home" : "Admin")" asp-action="Index">  @* Logo linki: müşteriyse vitrine, personelse panele gider *@
-                <div class="sidebar-brand-icon"><img src="~/img/logo-icon.png" alt="DriveGo" class="logo-ikon" /></div>  @* Küçük logo *@
-                <div class="sidebar-brand-text mx-2">Drive<span class="marka-go">Go</span></div>  @* DriveGo yazısı (Go kısmı farklı renkte) *@
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" asp-controller="@(User.IsInRole("Uye") ? "Home" : "Admin")" asp-action="Index">
+                <div class="sidebar-brand-icon"><img src="~/img/logo-icon.png" alt="DriveGo" class="logo-ikon" /></div>
+                <div class="sidebar-brand-text mx-2">Drive<span class="marka-go">Go</span></div>
             </a>
 
-            <hr class="sidebar-divider my-0">               @* Yatay çizgi *@
+            <hr class="sidebar-divider my-0">
 
-            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): User.IsInRole("Admin") || User.IsInRole("Calisan") *@
             @if (User.IsInRole("Admin") || User.IsInRole("Calisan"))
             {
-                <!-- Yönetici ve çalışanın gördüğü menü -->
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" asp-controller="Admin" asp-action="Index">  @* Gösterge Paneli linki *@
-                        <i class="fas fa-fw fa-tachometer-alt"></i><span>Gösterge Paneli</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Admin" asp-action="Index">
+                        <i class="fas fa-fw fa-tachometer-alt"></i><span>Gösterge Paneli</span>
                     </a>
                 </li>
 
-                <hr class="sidebar-divider">                @* Yatay çizgi *@
-                <div class="sidebar-heading">Kiralama</div>  @* Menü bölüm başlığı: Kiralama *@
+                <hr class="sidebar-divider">
+                <div class="sidebar-heading">Kiralama</div>
 
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" asp-controller="Rental" asp-action="Index">  @* Kiralamalar linki *@
-                        <i class="fas fa-fw fa-file-contract"></i><span>Kiralamalar</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Rental" asp-action="Index">
+                        <i class="fas fa-fw fa-file-contract"></i><span>Kiralamalar</span>
+                        <span class="badge badge-warning ml-1 bekleyen-sayi" title="Onay bekleyen">@bekleyen</span>
                     </a>
                 </li>
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" asp-controller="Rental" asp-action="Add">  @* Yeni Kiralama linki *@
-                        <i class="fas fa-fw fa-plus-circle"></i><span>Yeni Kiralama</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Rental" asp-action="Add">
+                        <i class="fas fa-fw fa-plus-circle"></i><span>Yeni Kiralama</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Rental" asp-action="Index" asp-route-status="Kirada">
+                        <i class="fas fa-fw fa-car-side"></i><span>Kiradaki Araçlar</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Review" asp-action="Index">
+                        <i class="fas fa-fw fa-star"></i><span>Müşteri Yorumları</span>
                     </a>
                 </li>
 
-                <hr class="sidebar-divider">                @* Yatay çizgi *@
-                <div class="sidebar-heading">Filo</div>     @* Menü bölüm başlığı: Filo *@
+                <hr class="sidebar-divider">
+                <div class="sidebar-heading">Filo</div>
 
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" asp-controller="Car" asp-action="Index">  @* Araçlar linki *@
-                        <i class="fas fa-fw fa-car"></i><span>Araçlar</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Car" asp-action="Index">
+                        <i class="fas fa-fw fa-car"></i><span>Araçlar</span>
                     </a>
                 </li>
             }
 
-            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): User.IsInRole("Admin") *@
             @if (User.IsInRole("Admin"))
             {
-                <!-- Sadece yöneticinin gördüğü menü -->
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" asp-controller="Category" asp-action="Index">  @* Kategoriler linki *@
-                        <i class="fas fa-fw fa-layer-group"></i><span>Kategoriler</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Category" asp-action="Index">
+                        <i class="fas fa-fw fa-layer-group"></i><span>Kategoriler</span>
                     </a>
                 </li>
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" asp-controller="Brand" asp-action="Index">  @* Markalar linki *@
-                        <i class="fas fa-fw fa-tags"></i><span>Markalar</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Brand" asp-action="Index">
+                        <i class="fas fa-fw fa-tags"></i><span>Markalar</span>
                     </a>
                 </li>
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" asp-controller="Location" asp-action="Index">  @* Şubeler linki *@
-                        <i class="fas fa-fw fa-map-marker-alt"></i><span>Şubeler</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Location" asp-action="Index">
+                        <i class="fas fa-fw fa-map-marker-alt"></i><span>Şubeler</span>
                     </a>
                 </li>
 
-                <hr class="sidebar-divider">                @* Yatay çizgi *@
-                <div class="sidebar-heading">Sistem</div>   @* Menü bölüm başlığı: Sistem *@
+                <hr class="sidebar-divider">
+                <div class="sidebar-heading">Sistem</div>
 
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" asp-controller="User" asp-action="Index" asp-route-role="Uye">  @* Müşteriler linki (role=Uye ile sadece müşteriler listelenir) *@
-                        <i class="fas fa-fw fa-users"></i><span>Müşteriler</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="User" asp-action="Index" asp-route-role="Uye">
+                        <i class="fas fa-fw fa-users"></i><span>Müşteriler</span>
                     </a>
                 </li>
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" asp-controller="Employee" asp-action="Index">  @* Çalışanlar linki *@
-                        <i class="fas fa-fw fa-user-tie"></i><span>Çalışanlar</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Employee" asp-action="Index">
+                        <i class="fas fa-fw fa-user-tie"></i><span>Çalışanlar</span>
                     </a>
                 </li>
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" asp-controller="User" asp-action="Index" asp-route-role="Admin">  @* Yöneticiler linki (role=Admin) *@
-                        <i class="fas fa-fw fa-user-shield"></i><span>Yöneticiler</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="User" asp-action="Index" asp-route-role="Admin">
+                        <i class="fas fa-fw fa-user-shield"></i><span>Yöneticiler</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="User" asp-action="Index">
+                        <i class="fas fa-fw fa-address-book"></i><span>Tüm Kullanıcılar</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Role" asp-action="Index">
+                        <i class="fas fa-fw fa-user-lock"></i><span>Rol Yönetimi</span>
                     </a>
                 </li>
             }
 
-            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): User.IsInRole("Uye") *@
             @if (User.IsInRole("Uye"))
             {
-                <!-- Müşterinin gördüğü menü -->
-                <li class="nav-item">                       @* Menü elemanı *@
-                    <a class="nav-link" href="/#kiralamalarim">  @* Kiralamalarım linki (vitrindeki bölüme gider) *@
-                        <i class="fas fa-fw fa-file-contract"></i><span>Kiralamalarım</span>  @* Simge ve yazı *@
+                <li class="nav-item">
+                    <a class="nav-link" href="/#kiralamalarim">
+                        <i class="fas fa-fw fa-file-contract"></i><span>Kiralamalarım</span>
                     </a>
                 </li>
             }
 
-            <hr class="sidebar-divider">                    @* Yatay çizgi *@
-            <li class="nav-item">                           @* Menü elemanı *@
-                <a class="nav-link" asp-controller="Home" asp-action="Index">  @* Siteyi Görüntüle linki (vitrin) *@
-                    <i class="fas fa-fw fa-globe"></i><span>Siteyi Görüntüle</span>  @* Simge ve yazı *@
+            <hr class="sidebar-divider">
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-fw fa-globe"></i><span>Siteyi Görüntüle</span>
                 </a>
             </li>
 
-            <hr class="sidebar-divider d-none d-md-block">  @* Yatay çizgi *@
-            <div class="text-center d-none d-md-inline">    @* İçeriği ortala *@
-                <button class="rounded-circle border-0" id="sidebarToggle"></button>  @* Menüyü daraltma butonu *@
+            <hr class="sidebar-divider d-none d-md-block">
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
             </div>
         </ul>
 
-        <!-- ================= SAYFA İÇERİĞİ ================= -->
-        <div id="content-wrapper" class="d-flex flex-column">  @* Sağ taraftaki içerik alanı *@
-            <div id="content">                              @* İçerik *@
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
 
-                <!-- Üst bar -->
-                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">  @* Üst çubuk *@
-                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">  @* Telefonda menüyü açan buton *@
-                        <i class="fa fa-bars"></i>          @* Menü simgesi *@
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
                     </button>
 
-                    <span class="text-gray-600 small d-none d-sm-inline">  @* Tarih yazısı *@
-                        <i class="far fa-calendar-alt mr-1"></i>@DateTime.Today.ToString("dd MMMM yyyy, dddd")  @* Bugünün tarihini yaz (30 Kasım 2026, Pazartesi gibi) *@
+                    <span class="text-gray-600 small d-none d-sm-inline">
+                        <i class="far fa-calendar-alt mr-1"></i>@DateTime.Today.ToString("dd MMMM yyyy, dddd")
                     </span>
 
-                    <ul class="navbar-nav ml-auto">         @* Sağ üstteki menü *@
-                        <div class="topbar-divider d-none d-sm-block"></div>  @* Ayırıcı çizgi *@
+                    @if (personel)
+                    {
+                        <span id="canliDurum" class="badge badge-secondary ml-3" title="SignalR canlı bildirim bağlantısı">Bağlanıyor...</span>
+                    }
 
-                        <li class="nav-item dropdown no-arrow">  @* Kullanıcı menüsü *@
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown">  @* Kullanıcı menüsünü açan link *@
-                                @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): User.IsInRole("Admin") *@
+                    <ul class="navbar-nav ml-auto">
+                        @if (personel)
+                        {
+                            <li class="nav-item dropdown no-arrow mx-1">
+                                <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button" data-toggle="dropdown" title="Bildirimler">
+                                    <i class="fas fa-bell fa-fw"></i>
+                                    <span class="badge badge-danger badge-counter bekleyen-sayi" id="bekleyenRozet" style="@(bekleyen == 0 ? "display:none" : "")">@bekleyen</span>
+                                </a>
+                                <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in">
+                                    <h6 class="dropdown-header">Canlı Bildirimler</h6>
+                                    <div id="bildirimListesi">
+                                        <span id="bosBildirim" class="dropdown-item small text-gray-500">Yeni bildirim yok. Müşteri talep gönderince burada anında görünür.</span>
+                                    </div>
+                                    <a class="dropdown-item text-center small text-gray-600" asp-controller="Rental" asp-action="Index" asp-route-status="Beklemede">
+                                        Onay bekleyen <span class="bekleyen-sayi">@bekleyen</span> talebi göster
+                                    </a>
+                                </div>
+                            </li>
+                        }
+                        <div class="topbar-divider d-none d-sm-block"></div>
+
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown">
                                 @if (User.IsInRole("Admin"))
                                 {
-                                    <span class="badge badge-success mr-2">Yönetici</span>  @* Yönetici rozeti *@
+                                    <span class="badge badge-success mr-2">Yönetici</span>
                                 }
                                 else if (User.IsInRole("Calisan"))
                                 {
-                                    <span class="badge badge-warning mr-2">Çalışan</span>  @* Çalışan rozeti *@
+                                    <span class="badge badge-warning mr-2">Çalışan</span>
                                 }
                                 else
                                 {
-                                    <span class="badge badge-info mr-2">Müşteri</span>  @* Müşteri rozeti *@
+                                    <span class="badge badge-info mr-2">Müşteri</span>
                                 }
-                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">@User.Identity?.Name</span>  @* Giriş yapanın adı (cookie'deki Name bilgisi) *@
-                                <img class="img-profile rounded-circle" src="~/userPhotos/@(User.FindFirst("PhotoUrl")?.Value ?? "no-img.png")">  @* Fotoğraf. Dosya adı veritabanındaki PhotoUrl alanından gelir *@
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">@(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</span>
+                                <img class="img-profile rounded-circle" src="~/userPhotos/@(User.FindFirst("PhotoUrl")?.Value ?? "no-img.png")">
                             </a>
-                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in">  @* Açılır kullanıcı menüsü *@
-                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">  @* Oturumu Kapat: onay penceresini açar *@
-                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>Oturumu Kapat  @* Simge ve yazı *@
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in">
+                                <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>Hesabım
+                                </a>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">
+                                    <i class="fas fa-key fa-sm fa-fw mr-2 text-gray-400"></i>Parola Değiştir
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>Oturumu Kapat
                                 </a>
                             </div>
                         </li>
                     </ul>
                 </nav>
 
-                <div class="container-fluid">               @* Sayfa içeriğinin kapsayıcısı (tam genişlik) *@
-                    @* AÇILAN SAYFANIN İÇERİĞİ BURAYA GELİR *@
+                <div class="container-fluid">
                     @RenderBody()
                 </div>
             </div>
 
-            <footer class="sticky-footer bg-white">         @* Alt bilgi *@
-                <div class="container my-auto">             @* Sayfa içeriğini ortalayan kapsayıcı *@
-                    <div class="copyright text-center my-auto">  @* İçeriği ortala *@
-                        <span>DriveGo Araç Kiralama &copy; @DateTime.Now.Year</span>  @* Telif yazısı ve bu yıl *@
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>DriveGo Araç Kiralama &copy; @DateTime.Now.Year</span>
                     </div>
                 </div>
             </footer>
         </div>
     </div>
 
-    <a class="scroll-to-top rounded" href="#page-top"><i class="fas fa-angle-up"></i></a>  @* Yukarı çık butonu *@
+    <a class="scroll-to-top rounded" href="#page-top"><i class="fas fa-angle-up"></i></a>
 
-    <!-- Oturum kapatma onay penceresi -->
-    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog">  @* Çıkış onay penceresi (modal) *@
-        <div class="modal-dialog" role="document">          @* Pencere kutusu *@
-            <div class="modal-content">                     @* Pencere içeriği *@
-                <div class="modal-header bg-danger text-white">  @* Pencere başlığı (kırmızı) *@
-                    <h5 class="modal-title">Oturumu Kapat</h5>  @* Başlık yazısı: Oturumu Kapat *@
-                    <button class="close text-white" type="button" data-dismiss="modal"><span>×</span></button>  @* Pencereyi kapatma (çarpı) butonu *@
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Oturumu Kapat</h5>
+                    <button class="close text-white" type="button" data-dismiss="modal"><span>×</span></button>
                 </div>
-                <div class="modal-body">Oturum kapatılacaktır. Onaylıyor musunuz?</div>  @* Onay sorusu *@
-                <div class="modal-footer">                  @* Pencere alt kısmı (butonlar) *@
-                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Hayır</button>  @* Hayır butonu: pencereyi kapatır *@
-                    <a asp-controller="Home" asp-action="Logout" class="btn btn-danger">Evet, Kapat</a>  @* "Evet, Kapat" linki: /Home/Logout adresine gider *@
+                <div class="modal-body">Oturum kapatılacaktır. Onaylıyor musunuz?</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Hayır</button>
+                    <a asp-controller="Home" asp-action="Logout" class="btn btn-danger">Evet, Kapat</a>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>  @* JavaScript dosyasını yükle: jquery.min.js *@
-    <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>  @* JavaScript dosyasını yükle: bootstrap.bundle.min.js *@
-    <script src="~/sbadmin/vendor/jquery-easing/jquery.easing.min.js"></script>  @* JavaScript dosyasını yükle: jquery.easing.min.js *@
-    <script src="~/sbadmin/js/sb-admin-2.min.js"></script>  @* JavaScript dosyasını yükle: sb-admin-2.min.js *@
-    <script src="~/sbadmin/vendor/datatables/jquery.dataTables.min.js"></script>  @* JavaScript dosyasını yükle: jquery.dataTables.min.js *@
-    <script src="~/sbadmin/vendor/datatables/dataTables.bootstrap4.min.js"></script>  @* JavaScript dosyasını yükle: dataTables.bootstrap4.min.js *@
+    <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>
+    <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/sbadmin/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/sbadmin/js/sb-admin-2.min.js"></script>
+    <script src="~/sbadmin/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/sbadmin/vendor/datatables/dataTables.bootstrap4.min.js"></script>
 
-    <script>                                                @* JavaScript kodu başlıyor *@
-        // class="datatable" olan tablolara arama, sıralama ve sayfalama ekler
-        $(function () {                                     // Sayfa yüklenince çalıştır
-            $(".datatable").DataTable({                     // datatable sınıfı olan bütün tablolara arama, sıralama, sayfalama ekle
-                order: [],                                  // Başlangıçta otomatik sıralama yapma
-                language: {                                 // Tablodaki yazıları Türkçeleştir:
-                    search: "Ara:",                         // Arama kutusu yazısı
-                    lengthMenu: "_MENU_ kayıt göster",      // Kaç kayıt gösterilsin yazısı
-                    info: "_TOTAL_ kayıttan _START_ - _END_ arası",  // Sayfa bilgisi yazısı
-                    infoEmpty: "Kayıt yok",                 // Kayıt yoksa
-                    infoFiltered: "(_MAX_ kayıt içinden)",  // Filtrelenince
-                    zeroRecords: "Eşleşen kayıt bulunamadı",  // Arama sonucu boşsa
-                    emptyTable: "Kayıt bulunmuyor",         // Tablo boşsa
-                    paginate: { first: "İlk", last: "Son", next: "Sonraki", previous: "Önceki" }  // Sayfa butonlarının yazıları
+    <script>
+
+        $(function () {
+            $(".datatable").DataTable({
+                order: [],
+                language: {
+                    search: "Ara:",
+                    lengthMenu: "_MENU_ kayıt göster",
+                    info: "_TOTAL_ kayıttan _START_ - _END_ arası",
+                    infoEmpty: "Kayıt yok",
+                    infoFiltered: "(_MAX_ kayıt içinden)",
+                    zeroRecords: "Eşleşen kayıt bulunamadı",
+                    emptyTable: "Kayıt bulunmuyor",
+                    paginate: { first: "İlk", last: "Son", next: "Sonraki", previous: "Önceki" }
                 }
             });
         });
     </script>
 
-    @* Sayfaların section Scripts içine yazdığı JavaScript buraya eklenir *@
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+        <partial name="_Bildirim" />
+    }
+
     @await RenderSectionAsync("Scripts", required: false)
-    @* Controller'da _notyf ile oluşturulan bildirimleri burada göster *@
     @await Component.InvokeAsync("Notyf")
 </body>
 </html>

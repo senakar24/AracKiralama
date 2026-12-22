@@ -1,20 +1,18 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: UserModel *@
 @model UserModel
-@* C# kod bloğu başlıyor *@
 @{
-    ViewData["Title"] = "Kullanıcı Sil";                    // Sayfa başlığı: "Kullanıcı Sil" (Layout'ta tarayıcı sekmesine yazılır)
+    ViewData["Title"] = "Kullanıcı Sil";
 }
 
-<div class="row">                                           @* Satır (Bootstrap ızgara sistemi) *@
-    <div class="col-md-5">                                  @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-        <div class="card shadow">                           @* Kart kutusu (gölgeli çerçeve) *@
-            <div class="card-header"><h5 class="m-0 font-weight-bold text-danger">Kullanıcı Sil</h5></div>  @* Kart başlığı: Kullanıcı Sil (kırmızı) *@
-            <div class="card-body">                         @* Kartın içerik kısmı *@
-                <div class="alert alert-danger"><b>@Model.FullName (@Model.UserName)</b> silinecektir. Onaylıyor musunuz?</div>  @* Silinecek kullanıcının adını göster ve onay iste *@
-                <form asp-action="Delete" method="post">    @* Form: "Kaydet"e basılınca [HttpPost] Delete metoduna gönderilir *@
-                    <input type="hidden" asp-for="Id" />    @* Gizli kutu: kaydın Id'si forma gömülür, hangi kayıt olduğu bilinsin diye *@
-                    <input type="submit" class="btn btn-danger" value="Sil" />  @* Formu gönderen buton *@
-                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>  @* "Vazgeç" linki: /User/Index adresine gider *@
+<div class="row">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header"><h5 class="m-0 font-weight-bold text-danger">Kullanıcı Sil</h5></div>
+            <div class="card-body">
+                <div class="alert alert-danger"><b>@Model.FullName (@Model.UserName)</b> silinecektir. Onaylıyor musunuz?</div>
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="submit" class="btn btn-danger" value="Sil" />
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
                 </form>
             </div>
         </div>

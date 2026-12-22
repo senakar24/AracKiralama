@@ -1,0 +1,107 @@
+﻿@model ReservationQueryModel
+@{
+    Layout = "_LayoutSite";
+    ViewData["Title"] = "Rezervasyon Sorgula";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <h3 class="font-weight-bold text-gray-900">Rezervasyon Sorgula</h3>
+            <p class="text-gray-600">Rezervasyon numaranız ve e-posta adresinizle kiralamanızın durumunu görebilirsiniz.</p>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form asp-action="Reservation" method="post">
+                        <div class="mb-3">
+                            <label asp-for="Code"></label>
+                            <input asp-for="Code" class="form-control text-uppercase rez-kodu" placeholder="Örn: DG7K3M9Q" maxlength="12" />
+                            <span class="text-danger small" asp-validation-for="Code"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Email"></label>
+                            <input asp-for="Email" class="form-control" placeholder="Kiralamayı yapan hesabın e-posta adresi" />
+                            <span class="text-danger small" asp-validation-for="Email"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Sorgula</button>
+                    </form>
+                    <p class="small text-gray-500 mt-3 mb-0">Deneme için: rezervasyon no <b>DG100009</b>, e-posta <b>uye@drivego.com</b></p>
+                </div>
+            </div>
+
+            @if (Model.Result != null)
+            {
+                var r = Model.Result;
+                <div class="card shadow border-left-primary mb-4">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <span>Rezervasyon No: <span class="rez-kodu">@r.ReservationCode</span></span>
+                        <partial name="_StatusBadge" model="@(r.Status ?? "")" />
+                    </div>
+                    <div class="card-body">
+                        <ul class="sart-listesi">
+                            <li><span>Müşteri</span><b>@r.UserFullName</b></li>
+                            <li><span>Araç</span><b>@r.CarName (@r.Plate)</b></li>
+                            <li><span>Alış</span><b>@r.PickupLocationName · @r.StartDate.ToString("dd.MM.yyyy")</b></li>
+                            <li><span>İade</span><b>@r.ReturnLocationName · @r.EndDate.ToString("dd.MM.yyyy")</b></li>
+                            <li>
+                                <span>Ek hizmetler</span>
+                                <b>
+                                    @(r.HasInsurance ? "Sigorta " : "")@(r.HasExtraDriver ? "Ek sürücü " : "")@(r.HasChildSeat ? "Bebek koltuğu " : "")@(r.HasNavigation ? "Navigasyon" : "")
+                                    @(!r.HasInsurance && !r.HasExtraDriver && !r.HasChildSeat && !r.HasNavigation ? "Yok" : "")
+                                </b>
+                            </li>
+                            @if (r.DiscountAmount > 0)
+                            {
+                                <li><span>İndirim</span><b class="text-success">-@r.DiscountAmount.ToString("N0") ₺</b></li>
+                            }
+                            @if (r.OneWayFee > 0)
+                            {
+                                <li><span>Tek yön ücreti</span><b>@r.OneWayFee.ToString("N0") ₺</b></li>
+                            }
+                            <li><span>Rezervasyon Tutarı</span><b>@r.TotalPrice.ToString("N0") ₺</b></li>
+                            @if (r.ExtraCharges > 0)
+                            {
+                                <li><span>İade ek ücretleri</span><b class="text-danger">@r.ExtraCharges.ToString("N0") ₺</b></li>
+                            }
+                            @if (r.DeliveredAt != null)
+                            {
+                                <li><span>Teslim alındı</span><b>@r.DeliveredAt.Value.ToString("dd.MM.yyyy HH:mm") · @r.DeliveredByName</b></li>
+                            }
+                            @if (r.ReturnedAt != null)
+                            {
+                                <li><span>İade edildi</span><b>@r.ReturnedAt.Value.ToString("dd.MM.yyyy HH:mm") · @r.ReturnedByName</b></li>
+                            }
+                        </ul>
+
+                        @if (r.Logs != null && r.Logs.Count > 0)
+                        {
+                            <h6 class="font-weight-bold mt-3"><i class="fas fa-history"></i> İşlem Geçmişi</h6>
+                            <ul class="zaman-cizelgesi mb-0">
+                                @foreach (var log in r.Logs.OrderBy(l => l.Created))
+                                {
+                                    <li>
+                                        <div class="small text-gray-500">@log.Created.ToString("dd.MM.yyyy HH:mm")</div>
+                                        <div class="font-weight-bold small text-gray-900">@log.Action</div>
+                                        <div class="small text-gray-600">@log.UserName (@log.UserRole)</div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        @if (r.Status == "Beklemede")
+                        {
+                            <p class="small text-gray-600 mt-3 mb-0"><i class="fas fa-info-circle"></i> Talebiniz şube onayı bekliyor. Onaylanınca giriş yaptıysanız ekranınızda anında bildirim görürsünüz.</p>
+                        }
+                    </div>
+                </div>
+            }
+            else if (Model.Searched)
+            {
+                <div class="alert alert-warning">Bu rezervasyon numarası ve e-posta ile eşleşen bir kiralama bulunamadı.</div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,10 +1,10 @@
-using AracKiralama.Models;                                      // Models klasöründeki sınıfları (tablolar) kullanacağım
+using AracKiralama.Models;
 
-namespace AracKiralama.Repositories                             // Bu dosya AracKiralama.Repositories grubuna (klasörüne) ait
+namespace AracKiralama.Repositories
 {
-    public class BrandRepository : GenericRepository<Brand>     // GenericRepository'nin bütün metotlarını (ekle, sil, listele...) Brand tablosu için miras al
+    public class BrandRepository : GenericRepository<Brand>
     {
-        public BrandRepository(AppDbContext context) : base(context)  // Yapıcı metot: veritabanı nesnesini üst sınıfa (GenericRepository) ilet
+        public BrandRepository(AppDbContext context) : base(context)
         {
         }
     }

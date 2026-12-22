@@ -1,0 +1,82 @@
+﻿@using AracKiralama.Models
+@{
+    Layout = "_LayoutSite";
+    ViewData["Title"] = "Kiralama Koşulları";
+
+    var sorular = new List<(string Soru, string Cevap)>
+    {
+        ("Araç kiralamak için hangi belgeler gerekli?", "Geçerli bir sürücü belgesi (B sınıfı), kimlik ve sürücü adına düzenlenmiş kredi kartı gereklidir. Ehliyet süresi ve yaş sınırı araç grubuna göre değişir."),
+        ("Depozito (provizyon) ne zaman iade edilir?", "Depozito, araç teslim alınırken kredi kartınızdan bloke edilir. Araç iade edildikten sonra varsa hasar, eksik yakıt veya km aşımı düşülerek kalan tutar iade edilir."),
+        ("Kilometre sınırını aşarsam ne olur?", "Her aracın günlük km sınırı vardır ve kiralama gün sayısıyla çarpılarak toplam km hakkınız bulunur. Bu hak aşılırsa her km için araç grubuna göre 4-8 ₺ ek ücret alınır. Km, teslimde ve iadede personel tarafından tutanağa yazılır."),
+        ("Yakıt politikası nedir?", "Aracı teslim aldığınız yakıt seviyesinde iade etmelisiniz. Eksik yakıtta depo 1/8 başına " + RentalFees.FuelPerEighth.ToString("N0") + " ₺ ve ayrıca " + RentalFees.FuelServiceFee.ToString("N0") + " ₺ yakıt ikmal hizmet bedeli alınır."),
+        ("Aracı geç getirirsem ne olur?", "Kiralama 24 saatlik günlerle hesaplanır. İade tarihinden sonraki her gün için 1 günlük araç ücreti geç iade bedeli olarak alınır."),
+        ("Araç hasar görürse ne öderim?", "Mini hasar sigortası aldıysanız en fazla " + RentalFees.InsuranceDeductible.ToString("N0") + " ₺ ödersiniz, kalanını sigorta karşılar. Sigortasız kiralamalarda hasar bedelinin tamamı kiracıya aittir. Teslimdeki mevcut çizikler tutanağa yazılır, bunlardan sorumlu tutulmazsınız."),
+        ("Teslim ve iade sırasında neler kontrol edilir?", "Kilometre, yakıt seviyesi, mevcut hasarlar ve zorunlu ekipmanlar (ruhsat, stepne, kriko, ilk yardım çantası, yangın tüpü, reflektör) kontrol edilip tutanağa yazılır. Tutanağı Kiralamalarım > Detay sayfasından yazdırabilirsiniz."),
+        ("Rezervasyonumu nasıl iptal ederim?", "Bekleyen talebinizi her zaman, onaylanmış rezervasyonunuzu ise alış gününden önceki güne kadar Kiralamalarım bölümünden ücretsiz iptal edebilirsiniz."),
+        ("Aracı farklı bir şubeye bırakabilir miyim?", "Evet. Kiralama formunda alış ve iade şubesini ayrı ayrı seçebilirsiniz. Farklı şubeye iadede tek seferlik " + RentalExtras.OneWayFee.ToString("N0") + " ₺ tek yön ücreti eklenir."),
+        ("Kiraladığım aracı değerlendirebilir miyim?", "Evet. Kiralamanız tamamlandıktan sonra Kiralamalarım bölümündeki 'Değerlendir' butonuyla aracı 1-5 yıldız arasında puanlayıp yorum yazabilirsiniz. Yorumlar araç sayfasında görünür."),
+        ("Uzun süreli kiralamada indirim var mı?", "7 gün ve üzeri kiralamalarda araç ücretinden otomatik olarak %10 indirim uygulanır."),
+        ("Rezervasyonumun durumunu nasıl öğrenirim?", "Üst menüdeki 'Rezervasyon Sorgula' sayfasından rezervasyon numaranız ve e-posta adresinizle sorgulayabilirsiniz. Üye girişi yaptıysanız durum değiştiğinde ekranınızda anında bildirim görürsünüz.")
+    };
+}
+
+<div class="container mt-4">
+    <h3 class="font-weight-bold text-gray-900">Kiralama Koşulları</h3>
+    <p class="text-gray-600">DriveGo ile araç kiralarken geçerli olan genel kurallar, ek hizmet ücretleri ve sıkça sorulan sorular.</p>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-clipboard-list"></i> Genel Şartlar</h6></div>
+                <div class="card-body">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Araç Grubu</th><th>Min. Yaş</th><th>Ehliyet</th><th>Km / Gün</th><th>Depozito</th></tr></thead>
+                        <tbody>
+                            <tr><td>Ekonomik</td><td>21</td><td>1 yıl</td><td>300</td><td>5.000 ₺</td></tr>
+                            <tr><td>Orta Sınıf</td><td>23</td><td>2 yıl</td><td>300</td><td>7.500 ₺</td></tr>
+                            <tr><td>SUV</td><td>25</td><td>3 yıl</td><td>400</td><td>10.000 ₺</td></tr>
+                            <tr><td>Lüks</td><td>27</td><td>5 yıl</td><td>400</td><td>20.000 ₺</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="small text-gray-500 mt-2 mb-0">Her aracın kendi şartları araç detay sayfasında yazar.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-plus-circle"></i> Ek Hizmetler (günlük)</h6></div>
+                <div class="card-body">
+                    <ul class="sart-listesi">
+                        <li><span><i class="fas fa-car-crash"></i> Mini hasar sigortası</span><b>@RentalExtras.InsurancePrice.ToString("N0") ₺</b></li>
+                        <li><span><i class="fas fa-user-plus"></i> Ek sürücü</span><b>@RentalExtras.ExtraDriverPrice.ToString("N0") ₺</b></li>
+                        <li><span><i class="fas fa-baby"></i> Bebek / çocuk koltuğu</span><b>@RentalExtras.ChildSeatPrice.ToString("N0") ₺</b></li>
+                        <li><span><i class="fas fa-map-marked-alt"></i> Navigasyon</span><b>@RentalExtras.NavigationPrice.ToString("N0") ₺</b></li>
+                    </ul>
+                    <div class="alert alert-success small mt-3 mb-0">
+                        <i class="fas fa-percent"></i> @RentalExtras.DiscountDays gün ve üzeri kiralamalarda araç ücretinden <b>%@((int)(RentalExtras.DiscountRate * 100))</b> indirim.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 id="sss" class="font-weight-bold text-gray-900 mt-2 mb-3">Sıkça Sorulan Sorular</h4>
+    <div class="accordion mb-4" id="sssListesi">
+        @for (int i = 0; i < sorular.Count; i++)
+        {
+            <div class="card">
+                <div class="card-header bg-white p-0">
+                    <button class="btn btn-link btn-block text-left text-gray-900 font-weight-bold py-3 @(i == 0 ? "" : "collapsed")" type="button" data-toggle="collapse" data-target="#cevap@(i)">
+                        <i class="fas fa-question-circle marka-ikon mr-1"></i> @sorular[i].Soru
+                    </button>
+                </div>
+                <div id="cevap@(i)" class="collapse @(i == 0 ? "show" : "")" data-parent="#sssListesi">
+                    <div class="card-body text-gray-700">@sorular[i].Cevap</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <a asp-action="Index" class="btn btn-primary"><i class="fas fa-car"></i> Araçlara Göz At</a>
+</div>

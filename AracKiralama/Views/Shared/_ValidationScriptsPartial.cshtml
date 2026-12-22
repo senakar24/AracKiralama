@@ -1,15 +1,14 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>  @* JavaScript dosyasını yükle: jquery.validate.min.js *@
-<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>  @* JavaScript dosyasını yükle: jquery.validate.unobtrusive.min.js *@
-<script>                                                    @* JavaScript kodu başlıyor *@
-    var settings = {                                        // Doğrulama ayarları:
-        validClass: "is-valid",                             // Doğru alan yeşil çerçeve
-        errorClass: "is-invalid"                            // Hatalı alan kırmızı çerçeve
-
+﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    var settings = {
+        validClass: "is-valid",
+        errorClass: "is-invalid"
     };
-    $.validator.setDefaults(settings);                      // Ayarları uygula
-    $.validator.unobtrusive.options = settings;             // Ayarları uygula
+    $.validator.setDefaults(settings);
+    $.validator.unobtrusive.options = settings;
 
-    $.validator.methods.number = function (value, element) {  // Sayı kontrolünü Türkçe yaz (virgüllü ondalık) için değiştir
-        return this.optional(element) || /^-?(?:\d+|\d{1,3}(?:\.\d{3})+)?(?:,\d+)?$/.test(value);  // 1.500,50 gibi Türkçe sayı biçimine izin ver
+    $.validator.methods.number = function (value, element) {
+        return this.optional(element) || /^-?(?:\d+|\d{1,3}(?:\.\d{3})+)?(?:,\d+)?$/.test(value);
     }
 </script>

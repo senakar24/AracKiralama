@@ -1,10 +1,9 @@
-@* C# kod bloğu başlıyor *@
 @{
-    ViewData["Title"] = "Yetkisiz Erişim";                  // Sayfa başlığı: "Yetkisiz Erişim" (Layout'ta tarayıcı sekmesine yazılır)
+    ViewData["Title"] = "Yetkisiz Erişim";
 }
 
-<div class="text-center mt-5">                              @* İçeriği ortala *@
-    <div class="error mx-auto" data-text="403">403</div>    @* Büyük 403 yazısı *@
-    <p class="lead text-gray-800 mb-4">Bu alana girmeye yetkiniz yoktur!</p>  @* Yetki yok mesajı *@
-    <a asp-controller="Home" asp-action="Index">&larr; Ana sayfaya dön</a>  @* "&larr; Ana sayfaya dön" linki: /Home/Index adresine gider *@
+<div class="text-center mt-5">
+    <div class="error mx-auto" data-text="403">403</div>
+    <p class="lead text-gray-800 mb-4">Bu alana girmeye yetkiniz yoktur!</p>
+    <a asp-controller="Home" asp-action="Index">&larr; Ana sayfaya dön</a>
 </div>

@@ -1,122 +1,188 @@
-using AracKiralama.Repositories;                                // Repositories klasöründeki sınıfları kullanacağım
-using AracKiralama.ViewModels;                                  // ViewModels klasöründeki sınıfları kullanacağım
-using AspNetCoreHero.ToastNotification.Abstractions;            // Bildirim servisi (INotyfService) buradan gelir
-using AutoMapper;                                               // AutoMapper paketini kullanacağım
-using Microsoft.AspNetCore.Authorization;                       // [Authorize] yetki etiketi buradan gelir
-using Microsoft.AspNetCore.Mvc;                                 // Controller, View, IActionResult buradan gelir
+using AracKiralama.Models;
+using AracKiralama.Repositories;
+using AracKiralama.ViewModels;
+using AspNetCoreHero.ToastNotification.Abstractions;
+using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 
-namespace AracKiralama.Controllers                              // Bu dosya AracKiralama.Controllers grubuna (klasörüne) ait
+namespace AracKiralama.Controllers
 {
-    // Kullanıcı yönetimi. Sadece Admin.
-    [Authorize(Roles = "Admin")]                                // Buraya sadece Yönetici girebilir
-    public class UserController : Controller                    // Controller'dan kalıtım: View(), RedirectToAction() gibi metotlar buradan gelir
+    [Authorize(Roles = "Admin")]
+    public class UserController : Controller
     {
-        private readonly UserRepository _userRepository;        // UserRepository nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly RentalRepository _rentalRepository;    // RentalRepository nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly IMapper _mapper;                       // IMapper nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly INotyfService _notyf;                  // INotyfService nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
+        private readonly UserManager<AppUser> _userManager;
+        private readonly RoleManager<AppRole> _roleManager;
+        private readonly RentalRepository _rentalRepository;
+        private readonly IMapper _mapper;
+        private readonly INotyfService _notyf;
 
-        public UserController(UserRepository userRepository, RentalRepository rentalRepository, IMapper mapper, INotyfService notyf)  // Yapıcı metot: ihtiyaç duyulan nesneleri ASP.NET kendisi verir
+        public UserController(UserManager<AppUser> userManager, RoleManager<AppRole> roleManager,
+                              RentalRepository rentalRepository, IMapper mapper, INotyfService notyf)
         {
-            _userRepository = userRepository;                   // ASP.NET'in verdiği nesneyi değişkende sakla
-            _rentalRepository = rentalRepository;               // ASP.NET'in verdiği nesneyi değişkende sakla
-            _mapper = mapper;                                   // ASP.NET'in verdiği nesneyi değişkende sakla
-            _notyf = notyf;                                     // ASP.NET'in verdiği nesneyi değişkende sakla
+            _userManager = userManager;
+            _roleManager = roleManager;
+            _rentalRepository = rentalRepository;
+            _mapper = mapper;
+            _notyf = notyf;
         }
 
-        // role = "Uye" -> Müşteriler, role = "Admin" -> Yöneticiler, boş -> hepsi
-        public async Task<IActionResult> Index(string? role)    // Kullanıcı listesi. role = Uye ise müşteriler, Admin ise yöneticiler
+        public async Task<IActionResult> Index(string? role)
         {
-            var users = await _userRepository.GetAllAsync();    // Tablodaki bütün kayıtları getir
-            if (!string.IsNullOrEmpty(role))                    // Bir rol seçildiyse
-            {
-                users = users.Where(u => u.Role == role).ToList();  // sadece o roldekileri bırak
-            }
-            ViewBag.Role = role;                                // Seçili rolü sayfaya taşı (başlıkta yazmak için)
-            var userModels = _mapper.Map<List<UserModel>>(users);  // Kullanıcıları UserModel listesine çevir
+            var users = string.IsNullOrEmpty(role)
+                ? _userManager.Users.ToList()
+                : (await _userManager.GetUsersInRoleAsync(role)).ToList();
 
-            foreach (var item in userModels)                    // Her kullanıcı için dön
+            ViewBag.Role = role;
+            var models = _mapper.Map<List<UserModel>>(users.OrderBy(u => u.FullName).ToList());
+
+            foreach (var item in models)
             {
-                item.RentalCount = _rentalRepository.Where(r => r.UserId == item.Id).Count();  // Bu kullanıcının kaç kiralaması olduğunu say
+                var user = users.First(u => u.Id == item.Id);
+                item.Roles = (await _userManager.GetRolesAsync(user)).ToList();
+                item.RentalCount = _rentalRepository.Where(r => r.UserId == item.Id).Count();
             }
 
-            return View(userModels);                            // Sayfayı göster ve userModels verisini sayfaya gönder
+            return View(models);
         }
 
-        public async Task<IActionResult> Update(int id)         // GET: /Update/3 gibi adreste id=3 gelir, dolu formu göster
+        public async Task<IActionResult> Update(int id)
         {
-            var user = await _userRepository.GetByIdAsync(id);  // Id'si id olan kaydı veritabanından bul (yoksa null)
-            if (user == null) return NotFound();                // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null) return NotFound();
 
-            return View(_mapper.Map<UserModel>(user));          // Kullanıcıyı UserModel'e çevirip göster
+            var model = _mapper.Map<UserModel>(user);
+            model.Roles = (await _userManager.GetRolesAsync(user)).ToList();
+            return View(model);
         }
 
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Update(UserModel model)  // POST: kullanıcı güncelleme formu gönderildi
+        [HttpPost]
+        public async Task<IActionResult> Update(UserModel model)
         {
-            if (!ModelState.IsValid)                            // Formda kurala uymayan alan varsa ([Required] vb.)
+            var user = await _userManager.FindByIdAsync(model.Id.ToString());
+            if (user == null) return NotFound();
+
+            if (!ModelState.IsValid)
             {
-                return View(model);                             // Formu, girilen bilgiler ve hata mesajlarıyla birlikte geri göster
+                model.Roles = (await _userManager.GetRolesAsync(user)).ToList();
+                return View(model);
             }
 
-            var user = await _userRepository.GetByIdAsync(model.Id);  // Id'si model.Id olan kaydı veritabanından bul (yoksa null)
-            if (user == null) return NotFound();                // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
-
-            // Son yöneticinin yetkisi alınamaz / pasif yapılamaz
-            if (user.Role == "Admin" && (model.Role != "Admin" || !model.IsActive) && AdminCount() < 2)  // Son kalan aktif yönetici, rolünü değiştiremez ya da pasif yapılamaz
+            if (!model.IsActive && await IsLastAdmin(user))
             {
-                _notyf.Error("Sistemde en az bir aktif yönetici olması gerekir!");  // Sağ altta KIRMIZI hata bildirimi göster
-                return View(model);                             // Formu, girilen bilgiler ve hata mesajlarıyla birlikte geri göster
+                _notyf.Error("Sistemde en az bir aktif yönetici olması gerekir!");
+                model.Roles = (await _userManager.GetRolesAsync(user)).ToList();
+                return View(model);
             }
 
-            user.FullName = model.FullName;                     // Formdan gelen FullName değerini kayda aktar
-            user.Email = model.Email;                           // Formdan gelen Email değerini kayda aktar
-            user.Phone = model.Phone ?? "";                     // Telefon boşsa boş yazı kaydet (?? = boşsa sağdakini kullan)
-            user.TcNo = model.TcNo ?? "";                       // TC No boşsa boş yazı kaydet
-            user.LicenseNo = model.LicenseNo ?? "";             // Ehliyet No boşsa boş yazı kaydet
-            user.Role = model.Role;                             // Formdan gelen Role değerini kayda aktar
-            user.IsActive = model.IsActive;                     // Formdan gelen IsActive değerini kayda aktar
-            user.Updated = DateTime.Now;                        // Güncellenme tarihi = şu an
-            await _userRepository.UpdateAsync(user);            // Veritabanında GÜNCELLE (UPDATE)
+            user.FullName = model.FullName;
+            user.Email = model.Email;
+            user.PhoneNumber = model.Phone;
+            user.TcNo = model.TcNo ?? "";
+            user.LicenseNo = model.LicenseNo ?? "";
+            user.IsActive = model.IsActive;
+            user.Updated = DateTime.Now;
 
-            _notyf.Success("Kullanıcı Güncellendi");            // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                _notyf.Error(HomeController.IdentityErrorTr(result.Errors.First()));
+                model.Roles = (await _userManager.GetRolesAsync(user)).ToList();
+                return View(model);
+            }
+
+            _notyf.Success("Kullanıcı Güncellendi");
+            return RedirectToAction("Index");
         }
 
-        public async Task<IActionResult> Delete(int id)         // GET: "Silmek istediğinize emin misiniz?" sayfası
+        public async Task<IActionResult> Roles(int id)
         {
-            var user = await _userRepository.GetByIdAsync(id);  // Id'si id olan kaydı veritabanından bul (yoksa null)
-            if (user == null) return NotFound();                // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null) return NotFound();
 
-            return View(_mapper.Map<UserModel>(user));          // Kullanıcıyı UserModel'e çevirip göster
+            var userRoles = await _userManager.GetRolesAsync(user);
+            var model = new UserRolesModel
+            {
+                UserId = user.Id,
+                FullName = user.FullName,
+                UserName = user.UserName,
+                Roles = _roleManager.Roles.OrderBy(r => r.Name).ToList().Select(r => new RoleCheckModel
+                {
+                    Name = r.Name ?? "",
+                    Description = r.Description,
+                    Selected = userRoles.Contains(r.Name ?? "")
+                }).ToList()
+            };
+            return View(model);
         }
 
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Delete(UserModel model)  // POST: kullanıcı silme
+        [HttpPost]
+        public async Task<IActionResult> Roles(UserRolesModel model)
         {
-            var user = await _userRepository.GetByIdAsync(model.Id);  // Id'si model.Id olan kaydı veritabanından bul (yoksa null)
-            if (user == null) return NotFound();                // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var user = await _userManager.FindByIdAsync(model.UserId.ToString());
+            if (user == null) return NotFound();
 
-            if (user.Role == "Admin" && AdminCount() < 2)       // Son kalan yönetici silinemez
+            var selected = model.Roles.Where(r => r.Selected).Select(r => r.Name).ToList();
+            var current = await _userManager.GetRolesAsync(user);
+
+            if (selected.Count == 0)
             {
-                _notyf.Error("Sistemde en az bir yönetici olması gerekir!");  // Sağ altta KIRMIZI hata bildirimi göster
-                return RedirectToAction("Index");               // Index sayfasına yönlendir
+                _notyf.Error("Kullanıcının en az bir rolü olmalıdır!");
+                return RedirectToAction("Roles", new { id = model.UserId });
             }
 
-            if (_rentalRepository.Where(r => r.UserId == user.Id).Any())  // Kiralaması olan kullanıcı silinemez
+            if (current.Contains("Admin") && !selected.Contains("Admin") && await IsLastAdmin(user))
             {
-                _notyf.Error("Kiralama kaydı olan kullanıcı silinemez. Pasif yapabilirsiniz.");  // Sağ altta KIRMIZI hata bildirimi göster
-                return RedirectToAction("Index");               // Index sayfasına yönlendir
+                _notyf.Error("Sistemde en az bir yönetici olması gerekir!");
+                return RedirectToAction("Roles", new { id = model.UserId });
             }
 
-            await _userRepository.DeleteAsync(model.Id);        // Veritabanından SİL (DELETE)
-            _notyf.Success("Kullanıcı Silindi");                // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
+            await _userManager.RemoveFromRolesAsync(user, current.Except(selected));
+            await _userManager.AddToRolesAsync(user, selected.Except(current));
+
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            _notyf.Success(user.FullName + " için roller güncellendi.");
+            return RedirectToAction("Index");
         }
 
-        private int AdminCount()                                // Aktif yönetici sayısını veren metot
+        public async Task<IActionResult> Delete(int id)
         {
-            return _userRepository.Where(u => u.Role == "Admin" && u.IsActive).Count();  // Rolü Admin olan aktif kullanıcıları say
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null) return NotFound();
+
+            return View(_mapper.Map<UserModel>(user));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Delete(UserModel model)
+        {
+            var user = await _userManager.FindByIdAsync(model.Id.ToString());
+            if (user == null) return NotFound();
+
+            if (await IsLastAdmin(user))
+            {
+                _notyf.Error("Sistemde en az bir yönetici olması gerekir!");
+                return RedirectToAction("Index");
+            }
+
+            if (_rentalRepository.Where(r => r.UserId == user.Id).Any())
+            {
+                _notyf.Error("Kiralama kaydı olan kullanıcı silinemez. Pasif yapabilirsiniz.");
+                return RedirectToAction("Index");
+            }
+
+            await _userManager.DeleteAsync(user);
+            _notyf.Success("Kullanıcı Silindi");
+            return RedirectToAction("Index");
+        }
+
+        private async Task<bool> IsLastAdmin(AppUser user)
+        {
+            if (!await _userManager.IsInRoleAsync(user, "Admin")) return false;
+            var admins = await _userManager.GetUsersInRoleAsync("Admin");
+            return admins.Count(a => a.IsActive) < 2;
         }
     }
 }

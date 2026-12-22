@@ -1,80 +1,101 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: List<RentalModel> *@
-@model List<RentalModel>
-@* C# kod bloğu başlıyor *@
+﻿@model List<RentalModel>
 @{
-    ViewData["Title"] = "Kiralamalar";                      // Sayfa başlığı: "Kiralamalar" (Layout'ta tarayıcı sekmesine yazılır)
-    var secili = ViewBag.Status as string;                  // Seçili durum filtresini ViewBag'den al
-    var durumlar = new[] { "Beklemede", "Onaylandı", "Tamamlandı", "İptal" };  // Filtre butonları için durumların listesi
+    ViewData["Title"] = "Kiralamalar";
+    var secili = ViewBag.Status as string;
+    var durumlar = new[] { "Beklemede", "Onaylandı", "Kirada", "Tamamlandı", "İptal" };
 }
 
-<div class="card shadow mb-4">                              @* Kart kutusu (gölgeli çerçeve) *@
-    <div class="card-header py-3 d-flex justify-content-between align-items-center">  @* Kartın başlık kısmı *@
-        <h5 class="m-0 font-weight-bold text-primary">Kiralamalar</h5>  @* Başlık yazısı: Kiralamalar *@
-        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Yeni Kiralama</a>  @* "Yeni Kiralama" linki: /Rental/Add adresine gider *@
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 font-weight-bold text-primary">Kiralamalar</h5>
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Yeni Kiralama</a>
     </div>
-    <div class="card-body">                                 @* Kartın içerik kısmı *@
+    <div class="card-body">
 
-        <!-- Duruma göre filtre -->
-        <div class="mb-3">                                  @* Alt boşluklu bir form grubu *@
-            <a asp-action="Index" class="btn btn-sm @(string.IsNullOrEmpty(secili) ? "btn-dark" : "btn-outline-dark")">Tümü</a>  @* "Tümü" linki: /Rental/Index adresine gider *@
-            @* durumlar listesindeki HER eleman için aşağıdaki bloğu tekrarla (d = o anki eleman) *@
+        <div class="mb-3">
+            <a asp-action="Index" class="btn btn-sm @(string.IsNullOrEmpty(secili) ? "btn-dark" : "btn-outline-dark")">Tümü</a>
             @foreach (var d in durumlar)
             {
-                <a asp-action="Index" asp-route-status="@d" class="btn btn-sm @(secili == d ? "btn-dark" : "btn-outline-dark")">@d</a>  @* "d" linki: /Rental/Index adresine gider (status=d de eklenir) *@
+                <a asp-action="Index" asp-route-status="@d" class="btn btn-sm @(secili == d ? "btn-dark" : "btn-outline-dark")">@d</a>
             }
+            <a asp-action="Index" asp-route-status="Gecikmede" class="btn btn-sm @(secili == "Gecikmede" ? "btn-danger" : "btn-outline-danger")"><i class="fas fa-exclamation-triangle"></i> Gecikmede</a>
         </div>
 
-        <table class="table table-hover datatable">         @* Tablo. datatable sınıfı varsa arama, sıralama, sayfalama otomatik eklenir *@
-            <thead>                                         @* Tablonun başlık satırı *@
-                <tr>                                        @* Yeni bir tablo satırı *@
-                    <th>No</th>                             @* Tablo sütun başlığı: No *@
-                    <th>Müşteri</th>                        @* Tablo sütun başlığı: Müşteri *@
-                    <th>Araç</th>                           @* Tablo sütun başlığı: Araç *@
-                    <th>Şube (Alış → İade)</th>             @* Tablo sütun başlığı: Şube (Alış → İade) *@
-                    <th>Alış</th>                           @* Tablo sütun başlığı: Alış *@
-                    <th>İade</th>                           @* Tablo sütun başlığı: İade *@
-                    <th>Tutar</th>                          @* Tablo sütun başlığı: Tutar *@
-                    <th>Durum</th>                          @* Tablo sütun başlığı: Durum *@
-                    <th>İşlemler</th>                       @* Tablo sütun başlığı: İşlemler *@
+        <table class="table table-hover datatable">
+            <thead>
+                <tr>
+                    <th>Rez. No</th>
+                    <th>Müşteri</th>
+                    <th>Araç</th>
+                    <th>Şube (Alış → İade)</th>
+                    <th>Alış</th>
+                    <th>İade</th>
+                    <th>Tutar</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
                 </tr>
             </thead>
-            <tbody>                                         @* Tablonun veri satırları *@
-                @* Model listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+            <tbody>
                 @foreach (var item in Model)
                 {
-                    <tr>                                    @* Yeni bir tablo satırı *@
-                        <td>@item.Id</td>                   @* Bu satırdaki kaydın Id değerini yaz *@
-                        <td>@item.UserFullName</td>         @* Bu satırdaki kaydın müşteri adı değerini yaz *@
-                        <td>@item.CarName<br /><small class="text-gray-500">@item.Plate</small></td>  @* Araç adı ve altında plaka *@
-                        <td class="small">@item.PickupLocationName → @item.ReturnLocationName</td>  @* Alış → iade şubesi *@
-                        <td>@item.StartDate.ToString("dd.MM.yyyy")</td>  @* Kaydın alış tarihi değerini biçimlendirerek yaz (dd.MM.yyyy) *@
-                        <td>@item.EndDate.ToString("dd.MM.yyyy")</td>  @* Kaydın iade tarihi değerini biçimlendirerek yaz (dd.MM.yyyy) *@
-                        <td>@item.TotalPrice.ToString("N0") ₺</td>  @* Kaydın toplam ücret değerini biçimlendirerek yaz (N0) *@
-                        <td><partial name="_StatusBadge" model="@(item.Status ?? "")" /></td>  @* Durumu renkli rozet olarak göster (_StatusBadge parça sayfası) *@
-                        <td class="text-nowrap">            @* İşlem butonlarının hücresi (alt satıra kaymasın) *@
-                            <!-- Duruma göre gösterilecek butonlar -->
-                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): item.Status == "Beklemede" *@
+                    <tr>
+                        <td class="rez-kodu small">@item.ReservationCode</td>
+                        <td>@item.UserFullName</td>
+                        <td>@item.CarName<br /><small class="text-gray-500">@item.Plate</small></td>
+                        <td class="small">@item.PickupLocationName → @item.ReturnLocationName</td>
+                        <td>@item.StartDate.ToString("dd.MM.yyyy")</td>
+                        <td>@item.EndDate.ToString("dd.MM.yyyy")</td>
+                        <td class="text-nowrap">
+                            @item.TotalPrice.ToString("N0") ₺
+                            <div class="text-gray-500">
+                                @if (item.HasInsurance) { <i class="fas fa-car-crash" title="Mini hasar sigortası"></i> }
+                                @if (item.HasExtraDriver) { <i class="fas fa-user-plus" title="Ek sürücü"></i> }
+                                @if (item.HasChildSeat) { <i class="fas fa-baby" title="Bebek koltuğu"></i> }
+                                @if (item.HasNavigation) { <i class="fas fa-map-marked-alt" title="Navigasyon"></i> }
+                                @if (item.DiscountAmount > 0) { <i class="fas fa-percent text-success" title="Uzun kiralama indirimi"></i> }
+                            </div>
+                        </td>
+                        <td>
+                            <partial name="_StatusBadge" model="@(item.Status ?? "")" />
+                            @if (item.Status == "Kirada" && item.EndDate.Date < DateTime.Today)
+                            {
+                                <span class="badge badge-danger">Gecikmede</span>
+                            }
+                            @if (item.DeliveredAt != null)
+                            {
+                                <div class="small text-gray-600" title="Teslim eden">
+                                    <i class="fas fa-key"></i> @item.DeliveredAt.Value.ToString("dd.MM HH:mm") · @item.DeliveredByName
+                                </div>
+                            }
+                            @if (item.ReturnedAt != null)
+                            {
+                                <div class="small text-gray-600" title="İade alan">
+                                    <i class="fas fa-flag-checkered"></i> @item.ReturnedAt.Value.ToString("dd.MM HH:mm") · @item.ReturnedByName
+                                </div>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm" title="Detay ve işlem geçmişi"><i class="fas fa-eye"></i></a>
                             @if (item.Status == "Beklemede")
                             {
-                                <form asp-action="ChangeStatus" method="post" class="d-inline">  @* Form: "Kaydet"e basılınca [HttpPost] ChangeStatus metoduna gönderilir *@
-                                    <input type="hidden" name="id" value="@item.Id" />  @* Gizli kutu: hangi kiralamanın durumu değişecek (id) *@
-                                    <button name="status" value="Onaylandı" class="btn btn-success btn-sm" title="Onayla"><i class="fas fa-check"></i></button>  @* Onayla butonu: status = Onaylandı gönderir *@
-                                    <button name="status" value="İptal" class="btn btn-secondary btn-sm" title="İptal Et"><i class="fas fa-times"></i></button>  @* İptal butonu: status = İptal gönderir *@
+                                <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button name="status" value="Onaylandı" class="btn btn-success btn-sm" title="Onayla"><i class="fas fa-check"></i></button>
+                                    <button name="status" value="İptal" class="btn btn-secondary btn-sm" title="İptal Et"><i class="fas fa-times"></i></button>
                                 </form>
                             }
-                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): item.Status == "Onaylandı" *@
                             @if (item.Status == "Onaylandı")
                             {
-                                <form asp-action="ChangeStatus" method="post" class="d-inline">  @* Form: "Kaydet"e basılınca [HttpPost] ChangeStatus metoduna gönderilir *@
-                                    <input type="hidden" name="id" value="@item.Id" />  @* Gizli kutu: hangi kiralamanın durumu değişecek (id) *@
-                                    <button name="status" value="Tamamlandı" class="btn btn-info btn-sm" title="Araç iade alındı"><i class="fas fa-flag-checkered"></i></button>  @* Tamamla butonu: status = Tamamlandı gönderir (araç iade alındı) *@
-                                    <button name="status" value="İptal" class="btn btn-secondary btn-sm" title="İptal Et"><i class="fas fa-times"></i></button>  @* İptal butonu: status = İptal gönderir *@
-                                </form>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary btn-sm" title="Aracı müşteriye teslim et"><i class="fas fa-key"></i> Teslim Et</a>
                             }
-                            @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): User.IsInRole("Admin") *@
+                            @if (item.Status == "Kirada")
+                            {
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-success btn-sm" title="Aracı iade al"><i class="fas fa-flag-checkered"></i> İade Al</a>
+                            }
                             @if (User.IsInRole("Admin"))
                             {
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm" title="Sil"><i class="fas fa-trash"></i></a>  @* Link: /Rental/Delete adresine gider (id=item.Id de eklenir) *@
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm" title="Sil"><i class="fas fa-trash"></i></a>
                             }
                         </td>
                     </tr>
@@ -82,7 +103,7 @@
             </tbody>
         </table>
     </div>
-    <div class="card-footer">                               @* Kartın alt kısmı *@
-        Listelenen Kiralama : @Model.Count &nbsp;|&nbsp; Toplam Tutar : @Model.Where(x => x.Status != "İptal").Sum(x => x.TotalPrice).ToString("N0") ₺  @* Kiralama sayısı ve iptaller hariç toplam tutar *@
+    <div class="card-footer">
+        Listelenen Kiralama : @Model.Count &nbsp;|&nbsp; Toplam Tutar : @Model.Where(x => x.Status != "İptal").Sum(x => x.TotalPrice + x.ExtraCharges).ToString("N0") ₺
     </div>
 </div>

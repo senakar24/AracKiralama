@@ -1,60 +1,86 @@
-using System.ComponentModel.DataAnnotations;                    // [Required], [Display] gibi doğrulama etiketleri buradan gelir
+﻿using System.ComponentModel.DataAnnotations;
 
-namespace AracKiralama.ViewModels                               // Bu dosya AracKiralama.ViewModels grubuna (klasörüne) ait
+namespace AracKiralama.ViewModels
 {
-    public class CarModel : BaseModel                           // CarModel: sayfada gösterilen/formdan gelen veri. Id, IsActive, Created, Updated BaseModel'den gelir
+    public class CarModel : BaseModel
     {
-        [Display(Name = "Marka")]                               // Formda bu alanın etiketi "Marka" yazar
-        [Required(ErrorMessage = "Marka Seçiniz!")]             // Zorunlu alan. Boş bırakılırsa "Marka Seçiniz!" hatası çıkar
-        public int BrandId { get; set; }                        // Hangi markaya ait? (Brands tablosundaki Id) = yabancı anahtar
+        [Display(Name = "Marka")]
+        [Required(ErrorMessage = "Marka Seçiniz!")]
+        public int BrandId { get; set; }
 
-        [Display(Name = "Marka")]                               // Formda bu alanın etiketi "Marka" yazar
-        public string? BrandName { get; set; }                  // Marka adı. AutoMapper Car.Brand.Name'den otomatik doldurur (? = boş bırakılabilir)
+        [Display(Name = "Marka")]
+        public string? BrandName { get; set; }
 
-        [Display(Name = "Kategori")]                            // Formda bu alanın etiketi "Kategori" yazar
-        [Required(ErrorMessage = "Kategori Seçiniz!")]          // Zorunlu alan. Boş bırakılırsa "Kategori Seçiniz!" hatası çıkar
-        public int CategoryId { get; set; }                     // Hangi kategoride? (Categories tablosundaki Id) = yabancı anahtar
+        [Display(Name = "Kategori")]
+        [Required(ErrorMessage = "Kategori Seçiniz!")]
+        public int CategoryId { get; set; }
 
-        [Display(Name = "Kategori")]                            // Formda bu alanın etiketi "Kategori" yazar
-        public string? CategoryName { get; set; }               // Kategori adı. AutoMapper Car.Category.Name'den otomatik doldurur (? = boş bırakılabilir)
+        [Display(Name = "Kategori")]
+        public string? CategoryName { get; set; }
 
-        [Display(Name = "Model")]                               // Formda bu alanın etiketi "Model" yazar
-        [Required(ErrorMessage = "Model Giriniz!")]             // Zorunlu alan. Boş bırakılırsa "Model Giriniz!" hatası çıkar
-        public string Model { get; set; } = "";                 // Araç modeli (Clio, Egea...)
+        [Display(Name = "Model")]
+        [Required(ErrorMessage = "Model Giriniz!")]
+        public string Model { get; set; } = "";
 
-        [Display(Name = "Plaka")]                               // Formda bu alanın etiketi "Plaka" yazar
-        [Required(ErrorMessage = "Plaka Giriniz!")]             // Zorunlu alan. Boş bırakılırsa "Plaka Giriniz!" hatası çıkar
-        public string Plate { get; set; } = "";                 // Plaka
+        [Display(Name = "Plaka")]
+        [Required(ErrorMessage = "Plaka Giriniz!")]
+        public string Plate { get; set; } = "";
 
-        [Display(Name = "Model Yılı")]                          // Formda bu alanın etiketi "Model Yılı" yazar
-        [Range(2000, 2030, ErrorMessage = "Model Yılı 2000-2030 arası olmalıdır!")]  // Değer bu aralıkta olmalı (0 = seçilmedi demek, kabul edilmez)
-        public int Year { get; set; } = DateTime.Now.Year;      // Model yılı
+        [Display(Name = "Model Yılı")]
+        [Range(2000, 2030, ErrorMessage = "Model Yılı 2000-2030 arası olmalıdır!")]
+        public int Year { get; set; } = DateTime.Now.Year;
 
-        [Display(Name = "Yakıt Türü")]                          // Formda bu alanın etiketi "Yakıt Türü" yazar
-        [Required(ErrorMessage = "Yakıt Türü Seçiniz!")]        // Zorunlu alan. Boş bırakılırsa "Yakıt Türü Seçiniz!" hatası çıkar
-        public string FuelType { get; set; } = "";              // Yakıt türü (Benzin, Dizel...)
+        [Display(Name = "Yakıt Türü")]
+        [Required(ErrorMessage = "Yakıt Türü Seçiniz!")]
+        public string FuelType { get; set; } = "";
 
-        [Display(Name = "Vites")]                               // Formda bu alanın etiketi "Vites" yazar
-        [Required(ErrorMessage = "Vites Türü Seçiniz!")]        // Zorunlu alan. Boş bırakılırsa "Vites Türü Seçiniz!" hatası çıkar
-        public string Transmission { get; set; } = "";          // Vites türü (Manuel, Otomatik)
+        [Display(Name = "Vites")]
+        [Required(ErrorMessage = "Vites Türü Seçiniz!")]
+        public string Transmission { get; set; } = "";
 
-        [Display(Name = "Koltuk Sayısı")]                       // Formda bu alanın etiketi "Koltuk Sayısı" yazar
-        [Range(2, 9, ErrorMessage = "Koltuk sayısı 2-9 arası olmalıdır!")]  // Değer bu aralıkta olmalı (0 = seçilmedi demek, kabul edilmez)
-        public int Seats { get; set; } = 5;                     // Koltuk sayısı
+        [Display(Name = "Koltuk Sayısı")]
+        [Range(2, 9, ErrorMessage = "Koltuk sayısı 2-9 arası olmalıdır!")]
+        public int Seats { get; set; } = 5;
 
-        [Display(Name = "Günlük Ücret (₺)")]                    // Formda bu alanın etiketi "Günlük Ücret (₺)" yazar
-        [Required(ErrorMessage = "Günlük Ücret Giriniz!")]      // Zorunlu alan. Boş bırakılırsa "Günlük Ücret Giriniz!" hatası çıkar
-        public decimal DailyPrice { get; set; }                 // Günlük kira ücreti
+        [Display(Name = "Günlük Ücret (₺)")]
+        [Required(ErrorMessage = "Günlük Ücret Giriniz!")]
+        public decimal DailyPrice { get; set; }
 
-        [Display(Name = "Açıklama")]                            // Formda bu alanın etiketi "Açıklama" yazar
-        public string? Description { get; set; }                // Açıklama (? = boş bırakılabilir)
+        [Display(Name = "Depozito (₺)")]
+        [Range(0, 1000000, ErrorMessage = "Geçerli bir depozito giriniz!")]
+        public decimal Deposit { get; set; }
 
-        public string? PhotoUrl { get; set; }                   // Fotoğraf dosyasının adı (? = boş bırakılabilir)
+        [Display(Name = "Günlük Km Sınırı")]
+        [Range(50, 5000, ErrorMessage = "Km sınırı 50-5000 arası olmalıdır!")]
+        public int KmLimit { get; set; } = 300;
 
-        [Display(Name = "Fotoğraf")]                            // Formda bu alanın etiketi "Fotoğraf" yazar
-        public IFormFile? PhotoFile { get; set; }               // Formdan yüklenen fotoğraf dosyası (veritabanına yazılmaz)
+        [Display(Name = "Min. Sürücü Yaşı")]
+        [Range(18, 40, ErrorMessage = "Yaş sınırı 18-40 arası olmalıdır!")]
+        public int MinAge { get; set; } = 21;
 
-        // Listede "Müsait / Kirada" yazmak için (veritabanında yok, hesaplanır)
-        public bool IsRentedNow { get; set; }                   // Araç şu an kirada mı? (ekranda rozet göstermek için)
+        [Display(Name = "Min. Ehliyet Yılı")]
+        [Range(0, 15, ErrorMessage = "Ehliyet yılı 0-15 arası olmalıdır!")]
+        public int MinLicenseYears { get; set; } = 1;
+
+        [Display(Name = "Km Aşım Ücreti (₺/km)")]
+        [Range(0, 100, ErrorMessage = "Km aşım ücreti 0-100 arası olmalıdır!")]
+        public decimal ExtraKmPrice { get; set; } = 4;
+
+        [Display(Name = "Güncel Kilometre")]
+        [Range(0, 2000000, ErrorMessage = "Kilometre 0 veya daha büyük olmalıdır!")]
+        public int CurrentKm { get; set; }
+
+        public double AvgRating { get; set; }
+        public int ReviewCount { get; set; }
+
+        [Display(Name = "Açıklama")]
+        public string? Description { get; set; }
+
+        public string? PhotoUrl { get; set; }
+
+        [Display(Name = "Fotoğraf")]
+        public IFormFile? PhotoFile { get; set; }
+
+        public bool IsRentedNow { get; set; }
     }
 }

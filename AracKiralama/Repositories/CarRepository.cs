@@ -1,31 +1,30 @@
-using AracKiralama.Models;                                      // Models klasöründeki sınıfları (tablolar) kullanacağım
-using Microsoft.EntityFrameworkCore;                            // EF Core (veritabanı aracı) buradan gelir
+﻿using AracKiralama.Models;
+using Microsoft.EntityFrameworkCore;
 
-namespace AracKiralama.Repositories                             // Bu dosya AracKiralama.Repositories grubuna (klasörüne) ait
+namespace AracKiralama.Repositories
 {
-    public class CarRepository : GenericRepository<Car>         // GenericRepository'nin bütün metotlarını (ekle, sil, listele...) Car tablosu için miras al
+    public class CarRepository : GenericRepository<Car>
     {
-        public CarRepository(AppDbContext context) : base(context)  // Yapıcı metot: veritabanı nesnesini üst sınıfa (GenericRepository) ilet
+        public CarRepository(AppDbContext context) : base(context)
         {
         }
 
-        // Araçları marka ve kategori bilgisiyle birlikte getirir (Include = SQL'deki JOIN)
-        public async Task<List<Car>> GetAllWithDetailsAsync()   // Bütün araçları marka ve kategori bilgisiyle getirir
+        public async Task<List<Car>> GetAllWithDetailsAsync()
         {
-            return await _context.Cars                          // Cars tablosundan
-                .Include(c => c.Brand)                          // markasını da getir (Include = JOIN). Yoksa car.Brand boş kalır
-                .Include(c => c.Category)                       // kategorisini de getir
-                .OrderBy(c => c.Brand!.Name).ThenBy(c => c.Model)  // Önce marka adına, sonra model adına göre sırala
-                .ToListAsync();                                 // Liste olarak ver
+            var cars = await _context.Cars.ToListAsync();
+            await _context.Brands.LoadAsync();
+            await _context.Categories.LoadAsync();
+            await _context.Reviews.LoadAsync();
+            return cars.OrderBy(c => c.Brand!.Name).ThenBy(c => c.Model).ToList();
         }
 
-        // Tek bir aracı marka ve kategori bilgisiyle getirir
-        public async Task<Car?> GetWithDetailsAsync(int id)     // Tek aracı marka ve kategorisiyle getirir
+        public async Task<Car?> GetWithDetailsAsync(int id)
         {
-            return await _context.Cars                          // Cars tablosundan
-                .Include(c => c.Brand)                          // markasını da getir (Include = JOIN). Yoksa car.Brand boş kalır
-                .Include(c => c.Category)                       // kategorisini de getir
-                .FirstOrDefaultAsync(c => c.Id == id);          // Id'si eşleşen ilk aracı getir (yoksa null)
+            return await _context.Cars
+                .Include(c => c.Brand)
+                .Include(c => c.Category)
+                .Include(c => c.Reviews!).ThenInclude(v => v.User)
+                .FirstOrDefaultAsync(c => c.Id == id);
         }
     }
 }

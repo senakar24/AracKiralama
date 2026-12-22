@@ -1,121 +1,175 @@
-@* Bu sayfaya Controller'dan gelen veri tipi: ShowcaseModel *@
-@model ShowcaseModel
-@* C# kod bloğu başlıyor *@
+﻿@model ShowcaseModel
 @{
-    Layout = "_LayoutSite";                                 // Bu sayfa vitrin çerçevesi (_LayoutSite) içinde açılsın
-    ViewData["Title"] = "Araç Kirala";                      // Sayfa başlığı: "Araç Kirala" (Layout'ta tarayıcı sekmesine yazılır)
-    // Giriş yapmış müşteri mi? (Uye rolü)
-    bool uyeMi = User.IsInRole("Uye");                      // Giriş yapan müşteri mi? (Kiralamalarım bölümünü göstermek için)
+    Layout = "_LayoutSite";
+    ViewData["Title"] = "Araç Kirala";
+
+    bool uyeMi = User.IsInRole("Uye");
+
+    string? bas = Model.StartDate?.ToString("yyyy-MM-dd");
+    string? bit = Model.EndDate?.ToString("yyyy-MM-dd");
+    string bugun = DateTime.Today.ToString("yyyy-MM-dd");
 }
 
-<!-- ============ Karşılama alanı ============ -->
-<section class="hero text-white">                           @* Üstteki büyük karşılama alanı *@
-    <div class="container py-5">                            @* Sayfa içeriğini ortalayan kapsayıcı *@
-        @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): uyeMi *@
+<section class="hero text-white">
+    <div class="container py-5">
         @if (uyeMi)
         {
-            <p class="mb-1 text-white-50">Hoş geldin, @(User.Identity?.Name)</p>  @* Giriş yapanın adını yaz *@
+            <p class="mb-1 text-white-50">Hoş geldin, @(User.FindFirst("FullName")?.Value)</p>
         }
-        <h1 class="display-5 font-weight-bold">Yolculuğun için doğru aracı seç</h1>  @* Başlık yazısı: Yolculuğun için doğru aracı seç *@
-        <p class="lead mb-0">Ekonomikten lükse, şubelerimizden dilediğin aracı birkaç tıkla kirala.</p>  @* Tanıtım yazısı *@
+        <h1 class="display-5 font-weight-bold">Yolculuğun için doğru aracı seç</h1>
+        <p class="lead mb-0">Ekonomikten lükse, şubelerimizden dilediğin aracı birkaç tıkla kirala.</p>
+        <p class="small text-white-50 mt-2 mb-4">
+            <i class="fas fa-check-circle"></i> Ücretsiz iptal &nbsp;
+            <i class="fas fa-check-circle"></i> 7 gün ve üzeri kiralamada %10 indirim &nbsp;
+            <i class="fas fa-check-circle"></i> Farklı şubeye iade imkânı
+        </p>
     </div>
 </section>
 
-<div class="container">                                     @* Sayfa içeriğini ortalayan kapsayıcı *@
+<div class="container">
 
-    <!-- ============ Filtre (GET formu) ============ -->
-    <div class="card shadow filtre-kutusu">                 @* Kart kutusu (gölgeli çerçeve) *@
-        <div class="card-body">                             @* Kartın içerik kısmı *@
-            <form asp-action="Index" method="get">          @* Filtre formu. GET ile gönderilir: seçimler adreste görünür (?BrandId=1) *@
-                <div class="form-row align-items-end">      @* Yan yana form kutuları için satır *@
-                    <div class="col-md-2 mb-2">             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                        <label class="small font-weight-bold">Marka</label>  @* Etiket: Marka *@
-                        <select asp-for="BrandId" asp-items="Model.Brands" class="form-control">  @* marka açılır listesi. Seçenekler Controller'da doldurulan Model.Brands'den gelir *@
-                            <option value="">Tümü</option>  @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
+    <div class="card shadow arama-kutusu mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="form-row align-items-end">
+                    <div class="col-md-4 mb-2">
+                        <label class="small font-weight-bold"><i class="fas fa-map-marker-alt marka-ikon"></i> Alış Şubesi</label>
+                        <select asp-for="PickupLocationId" asp-items="Model.LocationItems" class="form-control">
+                            <option value="">Şube seçiniz</option>
                         </select>
                     </div>
-                    <div class="col-md-2 mb-2">             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                        <label class="small font-weight-bold">Kategori</label>  @* Etiket: Kategori *@
-                        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-control">  @* kategori açılır listesi. Seçenekler Controller'da doldurulan Model.Categories'den gelir *@
-                            <option value="">Tümü</option>  @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
-                        </select>
+                    <div class="col-md-3 mb-2">
+                        <label class="small font-weight-bold"><i class="far fa-calendar-alt marka-ikon"></i> Alış Tarihi</label>
+                        <input type="date" name="StartDate" value="@bas" min="@bugun" class="form-control" required />
                     </div>
-                    <div class="col-md-2 mb-2">             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                        <label class="small font-weight-bold">Yakıt</label>  @* Etiket: Yakıt *@
-                        <select asp-for="FuelType" class="form-control">  @* Yakıt açılır listesi. Seçilen değer filter.FuelType'a dolar *@
-                            <option value="">Tümü</option>  @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
-                            <option>Benzin</option>         @* Seçenek *@
-                            <option>Dizel</option>          @* Seçenek *@
-                            <option>Hibrit</option>         @* Seçenek *@
-                            <option>Elektrik</option>       @* Seçenek *@
-                        </select>
+                    <div class="col-md-3 mb-2">
+                        <label class="small font-weight-bold"><i class="far fa-calendar-check marka-ikon"></i> İade Tarihi</label>
+                        <input type="date" name="EndDate" value="@bit" min="@bugun" class="form-control" required />
                     </div>
-                    <div class="col-md-2 mb-2">             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                        <label class="small font-weight-bold">Vites</label>  @* Etiket: Vites *@
-                        <select asp-for="Transmission" class="form-control">  @* Vites açılır listesi *@
-                            <option value="">Tümü</option>  @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
-                            <option>Manuel</option>         @* Seçenek *@
-                            <option>Otomatik</option>       @* Seçenek *@
-                        </select>
-                    </div>
-                    <div class="col-md-2 mb-2">             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                        <label class="small font-weight-bold">Sırala</label>  @* Etiket: Sırala *@
-                        <select asp-for="Sort" class="form-control">  @* Sıralama açılır listesi *@
-                            <option value="">Önerilen</option>  @* Listenin ilk (boş) seçeneği: henüz seçim yapılmadı *@
-                            <option value="artan">Fiyat (artan)</option>  @* Seçenek: ucuzdan pahalıya *@
-                            <option value="azalan">Fiyat (azalan)</option>  @* Seçenek: pahalıdan ucuza *@
-                        </select>
-                    </div>
-                    <div class="col-md-2 mb-2">             @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-search"></i> Ara</button>  @* Formu gönderen buton *@
-                        <a asp-action="Index" class="btn btn-link btn-block btn-sm">Filtreleri temizle</a>  @* "Filtreleri temizle" linki: /Home/Index adresine gider *@
+                    <div class="col-md-2 mb-2">
+                        <button type="submit" class="btn btn-primary btn-block" style="height:46px"><i class="fas fa-search"></i> Araçları Göster</button>
                     </div>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ============ Kiralamalarım (sadece giriş yapmış üye görür) ============ -->
-    @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): uyeMi *@
+    @if (Model.DateSearch)
+    {
+        <div class="alert alert-success d-flex justify-content-between align-items-center">
+            <span>
+                <i class="fas fa-calendar-check"></i>
+                <b>@Model.StartDate!.Value.ToString("dd.MM.yyyy") - @Model.EndDate!.Value.ToString("dd.MM.yyyy")</b>
+                (@((Model.EndDate.Value - Model.StartDate.Value).Days) gün) tarihleri için müsait araçlar gösteriliyor.
+            </span>
+            <a asp-action="Index" class="btn btn-sm btn-outline-success">Tarihi temizle</a>
+        </div>
+    }
+
+    <div class="card shadow filtre-kutusu">
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+
+                <input type="hidden" name="PickupLocationId" value="@Model.PickupLocationId" />
+                <input type="hidden" name="StartDate" value="@bas" />
+                <input type="hidden" name="EndDate" value="@bit" />
+                <div class="form-row align-items-end">
+                    <div class="col-md-2 mb-2">
+                        <label class="small font-weight-bold">Marka</label>
+                        <select asp-for="BrandId" asp-items="Model.Brands" class="form-control">
+                            <option value="">Tümü</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="small font-weight-bold">Kategori</label>
+                        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-control">
+                            <option value="">Tümü</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="small font-weight-bold">Yakıt</label>
+                        <select asp-for="FuelType" class="form-control">
+                            <option value="">Tümü</option>
+                            <option>Benzin</option>
+                            <option>Dizel</option>
+                            <option>Hibrit</option>
+                            <option>Elektrik</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="small font-weight-bold">Vites</label>
+                        <select asp-for="Transmission" class="form-control">
+                            <option value="">Tümü</option>
+                            <option>Manuel</option>
+                            <option>Otomatik</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="small font-weight-bold">Sırala</label>
+                        <select asp-for="Sort" class="form-control">
+                            <option value="">Önerilen</option>
+                            <option value="artan">Fiyat (artan)</option>
+                            <option value="azalan">Fiyat (azalan)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-search"></i> Ara</button>
+                        <a asp-action="Index" class="btn btn-link btn-block btn-sm">Filtreleri temizle</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     @if (uyeMi)
     {
-        <partial name="~/Views/Rental/MyRentals.cshtml" model="Model.MyRentals" />  @* ~/Views/Rental/MyRentals.cshtml parça sayfasını (partial view) buraya ekle *@
+        <partial name="~/Views/Rental/MyRentals.cshtml" model="Model.MyRentals" />
     }
 
-    <!-- ============ Araç kartları ============ -->
-    <h4 class="mt-4 mb-3 text-gray-800">@Model.Cars.Count araç bulundu</h4>  @* Başlık yazısı: Model.Cars.Count araç bulundu *@
+    <h4 class="mt-4 mb-3 text-gray-800">@Model.Cars.Count araç @(Model.DateSearch ? "müsait" : "bulundu")</h4>
 
-    @* Eğer şu koşul doğruysa aşağıdaki blok gösterilir (değilse varsa else bloğu): Model.Cars.Count == 0 *@
     @if (Model.Cars.Count == 0)
     {
-        <div class="alert alert-info">Seçtiğiniz kriterlere uygun araç bulunamadı.</div>  @* Filtreye uyan araç yoksa gösterilen yazı *@
+        <div class="alert alert-info">Seçtiğiniz kriterlere uygun araç bulunamadı.</div>
     }
 
-    <div class="row">                                       @* Satır (Bootstrap ızgara sistemi) *@
-        @* Model.Cars listesindeki HER eleman için aşağıdaki bloğu tekrarla (car = o anki eleman) *@
+    <div class="row">
         @foreach (var car in Model.Cars)
         {
-            <div class="col-lg-4 col-md-6 mb-4">            @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                <div class="card arac-karti h-100 shadow-sm">  @* Kart kutusu (gölgeli çerçeve) *@
-                    <img src="~/carPhotos/@car.PhotoUrl" class="card-img-top" alt="@car.BrandName @car.Model" />  @* Fotoğraf. Dosya adı veritabanındaki PhotoUrl alanından gelir *@
-                    <div class="card-body">                 @* Kartın içerik kısmı *@
-                        <span class="badge badge-dark mb-2">@car.CategoryName</span>  @* Kategori rozeti *@
-                        <h5 class="card-title mb-1 text-gray-900">@car.BrandName @car.Model</h5>  @* Başlık yazısı: car.BrandName car.Model *@
-                        <p class="small text-gray-600 mb-2">@car.Year model</p>  @* Model yılı *@
-                        <div class="arac-ozellik small text-gray-700">  @* Araç özellikleri satırı *@
-                            <span><i class="fas fa-gas-pump"></i> @car.FuelType</span>  @* Yakıt türü *@
-                            <span><i class="fas fa-cogs"></i> @car.Transmission</span>  @* Vites türü *@
-                            <span><i class="fas fa-user-friends"></i> @car.Seats kişi</span>  @* Koltuk sayısı *@
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card arac-karti h-100 shadow-sm">
+                    <img src="~/carPhotos/@car.PhotoUrl" class="card-img-top" alt="@car.BrandName @car.Model" />
+                    <div class="card-body">
+                        <span class="badge badge-dark mb-2">@car.CategoryName</span>
+                        <h5 class="card-title mb-1 text-gray-900">@car.BrandName @car.Model</h5>
+                        <p class="small text-gray-600 mb-2">
+                            @car.Year model
+                            @if (car.ReviewCount > 0)
+                            {
+                                <span class="yildizlar ml-2"><i class="fas fa-star"></i> @car.AvgRating.ToString("0.0")</span> <span class="text-gray-500">(@car.ReviewCount)</span>
+                            }
+                        </p>
+                        <div class="arac-ozellik small text-gray-700">
+                            <span><i class="fas fa-gas-pump"></i> @car.FuelType</span>
+                            <span><i class="fas fa-cogs"></i> @car.Transmission</span>
+                            <span><i class="fas fa-user-friends"></i> @car.Seats kişi</span>
+                        </div>
+
+                        <div class="sart-rozetleri mt-2">
+                            <span title="Günlük kilometre sınırı"><i class="fas fa-road"></i> @car.KmLimit km/gün</span>
+                            <span title="Minimum sürücü yaşı"><i class="fas fa-user-check"></i> @car.MinAge+ yaş</span>
+                            <span title="Minimum ehliyet yılı"><i class="fas fa-id-card"></i> @car.MinLicenseYears+ yıl ehliyet</span>
+                            <span title="Depozito (provizyon)"><i class="fas fa-shield-alt"></i> @car.Deposit.ToString("N0") ₺ depozito</span>
                         </div>
                     </div>
-                    <div class="card-footer bg-white d-flex justify-content-between align-items-center">  @* Kartın alt kısmı *@
-                        <div>                               @* Kutu *@
-                            <span class="h5 font-weight-bold text-gray-900">@car.DailyPrice.ToString("N0") ₺</span>  @* Günlük fiyat *@
-                            <small class="text-gray-500">/ gün</small>  @* / gün yazısı *@
+                    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="h5 font-weight-bold text-gray-900">@car.DailyPrice.ToString("N0") ₺</span>
+                            <small class="text-gray-500">/ gün</small>
                         </div>
-                        <div>                               @* Kutu *@
-                            <a asp-action="CarDetail" asp-route-id="@car.Id" class="btn btn-outline-secondary btn-sm">Detay</a>  @* "Detay" linki: /Home/CarDetail adresine gider (id=car.Id de eklenir) *@
-                            <a asp-controller="Rental" asp-action="Add" asp-route-carId="@car.Id" class="btn btn-primary btn-sm">Hemen Kirala</a>  @* "Hemen Kirala" linki: /Rental/Add adresine gider (carId=car.Id de eklenir) *@
+                        <div>
+                            <a asp-action="CarDetail" asp-route-id="@car.Id" class="btn btn-outline-secondary btn-sm">Detay</a>
+                            <a asp-controller="Rental" asp-action="Add" asp-route-carId="@car.Id" asp-route-start="@bas" asp-route-end="@bit" asp-route-pickup="@Model.PickupLocationId" class="btn btn-primary btn-sm">Hemen Kirala</a>
                         </div>
                     </div>
                 </div>
@@ -123,21 +177,43 @@
         }
     </div>
 
-    <!-- ============ Şubeler ============ -->
-    <h4 id="subeler" class="mt-4 mb-3 text-gray-800">Şubelerimiz</h4>  @* Başlık yazısı: Şubelerimiz *@
-    <div class="row">                                       @* Satır (Bootstrap ızgara sistemi) *@
-        @* Model.Locations listesindeki HER eleman için aşağıdaki bloğu tekrarla (item = o anki eleman) *@
+    <h4 id="subeler" class="mt-4 mb-3 text-gray-800">Şubelerimiz</h4>
+    <div class="row">
         @foreach (var item in Model.Locations)
         {
-            <div class="col-md-4 mb-3">                     @* Sütun (genişliği sınıf adındaki sayıya göre) *@
-                <div class="card h-100 border-left-primary shadow-sm">  @* Kart kutusu (gölgeli çerçeve) *@
-                    <div class="card-body">                 @* Kartın içerik kısmı *@
-                        <h6 class="font-weight-bold text-gray-900"><i class="fas fa-map-marker-alt text-primary"></i> @item.Name</h6>  @* Başlık yazısı: item.Name *@
-                        <p class="small mb-1">@item.Address / @item.City</p>  @* Şubenin adresi ve şehri *@
-                        <p class="small mb-0"><i class="fas fa-phone"></i> @item.Phone</p>  @* Şubenin telefonu *@
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-left-primary shadow-sm">
+                    <div class="card-body">
+                        <h6 class="font-weight-bold text-gray-900"><i class="fas fa-map-marker-alt text-primary"></i> @item.Name</h6>
+                        <p class="small mb-1">@item.Address / @item.City</p>
+                        <p class="small mb-0"><i class="fas fa-phone"></i> @item.Phone</p>
                     </div>
                 </div>
             </div>
         }
     </div>
+
+    <div class="row mt-4">
+        <div class="col-md-3 col-6 mb-3 text-center">
+            <i class="fas fa-undo fa-2x marka-ikon mb-2"></i>
+            <h6 class="font-weight-bold text-gray-900 mb-1">Ücretsiz İptal</h6>
+            <p class="small text-gray-600 mb-0">Onaylanmadan önce talebinizi tek tıkla iptal edin.</p>
+        </div>
+        <div class="col-md-3 col-6 mb-3 text-center">
+            <i class="fas fa-percent fa-2x marka-ikon mb-2"></i>
+            <h6 class="font-weight-bold text-gray-900 mb-1">Haftalık İndirim</h6>
+            <p class="small text-gray-600 mb-0">7 gün ve üzeri kiralamalarda araç ücretinden %10 indirim.</p>
+        </div>
+        <div class="col-md-3 col-6 mb-3 text-center">
+            <i class="fas fa-exchange-alt fa-2x marka-ikon mb-2"></i>
+            <h6 class="font-weight-bold text-gray-900 mb-1">Farklı Şubeye İade</h6>
+            <p class="small text-gray-600 mb-0">Aracı aldığınız şubeden farklı bir şubeye bırakabilirsiniz.</p>
+        </div>
+        <div class="col-md-3 col-6 mb-3 text-center">
+            <i class="fas fa-search fa-2x marka-ikon mb-2"></i>
+            <h6 class="font-weight-bold text-gray-900 mb-1">Rezervasyon Sorgula</h6>
+            <p class="small text-gray-600 mb-0"><a asp-action="Reservation">Rezervasyon numaranızla</a> durumunuzu öğrenin.</p>
+        </div>
+    </div>
+    <p class="text-center"><a asp-action="Conditions" class="btn btn-outline-secondary btn-sm">Kiralama koşulları ve sıkça sorulan sorular</a></p>
 </div>

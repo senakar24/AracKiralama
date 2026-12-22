@@ -1,124 +1,122 @@
-using AracKiralama.Models;                                      // Models klasöründeki sınıfları (tablolar) kullanacağım
-using AracKiralama.Repositories;                                // Repositories klasöründeki sınıfları kullanacağım
-using AracKiralama.ViewModels;                                  // ViewModels klasöründeki sınıfları kullanacağım
-using AspNetCoreHero.ToastNotification.Abstractions;            // Bildirim servisi (INotyfService) buradan gelir
-using AutoMapper;                                               // AutoMapper paketini kullanacağım
-using Microsoft.AspNetCore.Authorization;                       // [Authorize] yetki etiketi buradan gelir
-using Microsoft.AspNetCore.Mvc;                                 // Controller, View, IActionResult buradan gelir
+using AracKiralama.Models;
+using AracKiralama.Repositories;
+using AracKiralama.ViewModels;
+using AspNetCoreHero.ToastNotification.Abstractions;
+using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
-namespace AracKiralama.Controllers                              // Bu dosya AracKiralama.Controllers grubuna (klasörüne) ait
+namespace AracKiralama.Controllers
 {
-    // Marka işlemleri (Listele - Ekle - Düzenle - Sil). Sadece Admin.
-    [Authorize(Roles = "Admin")]                                // Buraya sadece Yönetici girebilir
-    public class BrandController : Controller                   // Controller'dan kalıtım: View(), RedirectToAction() gibi metotlar buradan gelir
+    [Authorize(Roles = "Admin")]
+    public class BrandController : Controller
     {
-        private readonly BrandRepository _brandRepository;      // BrandRepository nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly CarRepository _carRepository;          // CarRepository nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly IMapper _mapper;                       // IMapper nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
-        private readonly INotyfService _notyf;                  // INotyfService nesnesini saklayan değişken (readonly = sonradan değiştirilemez)
+        private readonly BrandRepository _brandRepository;
+        private readonly CarRepository _carRepository;
+        private readonly IMapper _mapper;
+        private readonly INotyfService _notyf;
 
-        public BrandController(BrandRepository brandRepository, CarRepository carRepository, IMapper mapper, INotyfService notyf)  // Yapıcı metot: bu 4 nesneyi ASP.NET kendisi verir (Dependency Injection)
+        public BrandController(BrandRepository brandRepository, CarRepository carRepository, IMapper mapper, INotyfService notyf)
         {
-            _brandRepository = brandRepository;                 // ASP.NET'in verdiği nesneyi değişkende sakla
-            _carRepository = carRepository;                     // ASP.NET'in verdiği nesneyi değişkende sakla
-            _mapper = mapper;                                   // ASP.NET'in verdiği nesneyi değişkende sakla
-            _notyf = notyf;                                     // ASP.NET'in verdiği nesneyi değişkende sakla
+            _brandRepository = brandRepository;
+            _carRepository = carRepository;
+            _mapper = mapper;
+            _notyf = notyf;
         }
 
-        public async Task<IActionResult> Index()                // LİSTELE: /Brand/Index sayfası
+        public async Task<IActionResult> Index()
         {
-            var brands = await _brandRepository.GetAllAsync();  // Tablodaki bütün kayıtları getir
-            var brandModels = _mapper.Map<List<BrandModel>>(brands);  // Marka listesini BrandModel listesine çevir
+            var brands = await _brandRepository.GetAllAsync();
+            var brandModels = _mapper.Map<List<BrandModel>>(brands);
 
-            foreach (var item in brandModels)                   // Her marka için tek tek dön
+            foreach (var item in brandModels)
             {
-                item.CarCount = _carRepository.Where(c => c.BrandId == item.Id).Count();  // Bu markaya ait kaç araç olduğunu say
+                item.CarCount = _carRepository.Where(c => c.BrandId == item.Id).Count();
             }
 
-            return View(brandModels);                           // Sayfayı göster ve brandModels verisini sayfaya gönder
+            return View(brandModels);
         }
 
-        public IActionResult Add()                              // GET: boş ekleme formunu göster
+        public IActionResult Add()
         {
-            return View(new BrandModel { IsActive = true });    // "Aktif" kutusu işaretli gelen boş bir form göster
+            return View(new BrandModel { IsActive = true });
         }
 
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Add(BrandModel model)  // POST: ekleme formu gönderildi, bilgiler model'in içinde
+        [HttpPost]
+        public async Task<IActionResult> Add(BrandModel model)
         {
-            if (!ModelState.IsValid)                            // Formda kurala uymayan alan varsa ([Required] vb.)
+            if (!ModelState.IsValid)
             {
-                return View(model);                             // Formu, girilen bilgiler ve hata mesajlarıyla birlikte geri göster
+                return View(model);
             }
 
-            if (_brandRepository.Where(s => s.Name == model.Name).Any())  // Aynı isimde marka zaten kayıtlı mı?
+            if (_brandRepository.Where(s => s.Name == model.Name).Any())
             {
-                _notyf.Error(model.Name + " adlı marka kayıtlıdır!");  // Sağ altta KIRMIZI hata bildirimi göster
-                return View(model);                             // Formu, girilen bilgiler ve hata mesajlarıyla birlikte geri göster
+                _notyf.Error(model.Name + " adlı marka kayıtlıdır!");
+                return View(model);
             }
 
-            var brand = new Brand();                            // Boş bir Brand nesnesi oluştur
-            brand.Name = model.Name;                            // Formdan gelen Name değerini kayda aktar
-            brand.IsActive = model.IsActive;                    // Formdan gelen IsActive değerini kayda aktar
-            brand.Created = DateTime.Now;                       // Eklenme tarihi = şu an
-            brand.Updated = DateTime.Now;                       // Güncellenme tarihi = şu an
-            await _brandRepository.AddAsync(brand);             // Veritabanına EKLE (INSERT)
+            var brand = new Brand();
+            brand.Name = model.Name;
+            brand.IsActive = model.IsActive;
+            brand.Created = DateTime.Now;
+            brand.Updated = DateTime.Now;
+            await _brandRepository.AddAsync(brand);
 
-            _notyf.Success("Marka Eklendi");                    // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
+            _notyf.Success("Marka Eklendi");
+            return RedirectToAction("Index");
         }
 
-        public async Task<IActionResult> Update(int id)         // GET: /Update/3 gibi adreste id=3 gelir, dolu formu göster
+        public async Task<IActionResult> Update(int id)
         {
-            var brand = await _brandRepository.GetByIdAsync(id);  // Id'si id olan kaydı veritabanından bul (yoksa null)
-            if (brand == null) return NotFound();               // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var brand = await _brandRepository.GetByIdAsync(id);
+            if (brand == null) return NotFound();
 
-            var brandModel = _mapper.Map<BrandModel>(brand);    // Entity'yi BrandModel'e çevir (forma doldurmak için)
-            return View(brandModel);                            // Sayfayı göster ve brandModel verisini sayfaya gönder
+            var brandModel = _mapper.Map<BrandModel>(brand);
+            return View(brandModel);
         }
 
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Update(BrandModel model)  // POST: güncelleme formu gönderildi
+        [HttpPost]
+        public async Task<IActionResult> Update(BrandModel model)
         {
-            if (!ModelState.IsValid)                            // Formda kurala uymayan alan varsa ([Required] vb.)
+            if (!ModelState.IsValid)
             {
-                return View(model);                             // Formu, girilen bilgiler ve hata mesajlarıyla birlikte geri göster
+                return View(model);
             }
 
-            var brand = await _brandRepository.GetByIdAsync(model.Id);  // Id'si model.Id olan kaydı veritabanından bul (yoksa null)
-            if (brand == null) return NotFound();               // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var brand = await _brandRepository.GetByIdAsync(model.Id);
+            if (brand == null) return NotFound();
 
-            brand.Name = model.Name;                            // Formdan gelen Name değerini kayda aktar
-            brand.IsActive = model.IsActive;                    // Formdan gelen IsActive değerini kayda aktar
-            brand.Updated = DateTime.Now;                       // Güncellenme tarihi = şu an
-            await _brandRepository.UpdateAsync(brand);          // Veritabanında GÜNCELLE (UPDATE)
+            brand.Name = model.Name;
+            brand.IsActive = model.IsActive;
+            brand.Updated = DateTime.Now;
+            await _brandRepository.UpdateAsync(brand);
 
-            _notyf.Success("Marka Güncellendi");                // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
+            _notyf.Success("Marka Güncellendi");
+            return RedirectToAction("Index");
         }
 
-        public async Task<IActionResult> Delete(int id)         // GET: "Silmek istediğinize emin misiniz?" sayfası
+        public async Task<IActionResult> Delete(int id)
         {
-            var brand = await _brandRepository.GetByIdAsync(id);  // Id'si id olan kaydı veritabanından bul (yoksa null)
-            if (brand == null) return NotFound();               // Kayıt bulunamadıysa 404 (bulunamadı) sayfası göster
+            var brand = await _brandRepository.GetByIdAsync(id);
+            if (brand == null) return NotFound();
 
-            var brandModel = _mapper.Map<BrandModel>(brand);    // Entity'yi BrandModel'e çevir (forma doldurmak için)
-            return View(brandModel);                            // Sayfayı göster ve brandModel verisini sayfaya gönder
+            var brandModel = _mapper.Map<BrandModel>(brand);
+            return View(brandModel);
         }
 
-        [HttpPost]                                              // Bu metot sadece form GÖNDERİLİNCE (POST) çalışır
-        public async Task<IActionResult> Delete(BrandModel model)  // POST: "Sil" butonuna basıldı
+        [HttpPost]
+        public async Task<IActionResult> Delete(BrandModel model)
         {
-            // Markaya bağlı araç varsa silmeye izin vermiyoruz
-            if (_carRepository.Where(c => c.BrandId == model.Id).Any())  // Bu markaya bağlı araç var mı? Varsa silinmez
+            if (_carRepository.Where(c => c.BrandId == model.Id).Any())
             {
-                _notyf.Error("Bu markaya ait araçlar var. Önce araçları silmelisiniz!");  // Sağ altta KIRMIZI hata bildirimi göster
-                return RedirectToAction("Index");               // Index sayfasına yönlendir
+                _notyf.Error("Bu markaya ait araçlar var. Önce araçları silmelisiniz!");
+                return RedirectToAction("Index");
             }
 
-            await _brandRepository.DeleteAsync(model.Id);       // Veritabanından SİL (DELETE)
-            _notyf.Success("Marka Silindi");                    // Sağ altta YEŞİL başarı bildirimi göster
-            return RedirectToAction("Index");                   // Index sayfasına yönlendir
+            await _brandRepository.DeleteAsync(model.Id);
+            _notyf.Success("Marka Silindi");
+            return RedirectToAction("Index");
         }
     }
 }
