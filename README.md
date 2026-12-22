@@ -25,9 +25,9 @@
 | Veritabanı bağlantısı ve Migration | `appsettings.json` (sqlCon), `Program.cs`, `Migrations` klasörü |
 | Repository yapısı | `Repositories` klasörü (`GenericRepository` + tabloya özel repository'ler) |
 | Yönetici paneli tasarımı | `Views/Shared/_LayoutAdmin.cshtml` (SB Admin 2) |
-| Cookie bazlı oturum ve yetkilendirme | `Program.cs` (AddCookie), `HomeController.Login`, `[Authorize(Roles = ...)]` |
-| Yönetici sayfaları | Araç, Marka, Kategori, Şube, Kiralama, Müşteri, Çalışan, Yönetici sayfaları |
-| AJAX kullanımı | `Rental/CheckAvailability` (müsaitlik ve fiyat), `Admin/ChartData` (ciro grafiği) |
+| Cookie bazlı oturum ve yetkilendirme | `Program.cs` (`ConfigureApplicationCookie`, `DriveGoCookie`), `HomeController.Login` (`SignInManager`), `[Authorize(Roles = ...)]` |
+| Yönetici sayfaları | Araç, Marka, Kategori, Şube, Kiralama, Müşteri, Çalışan, Yönetici, Rol ve Yorum sayfaları |
+| AJAX kullanımı | `Rental/CheckAvailability` (müsaitlik ve fiyat), `Rental/ReturnPreview` (iade ek ücretleri), `Admin/ChartData` (ciro grafiği) |
 | GitHub | Bu depo |
 
 ## Final iş paketleri
@@ -45,12 +45,12 @@
 | Bölüm | Açıklama |
 |---|---|
 | Vitrin (ana sayfa) | Araç kartları, marka / kategori / yakıt / vites filtresi, fiyata göre sıralama, şubeler |
-| Kiralamalarım | Müşteri giriş yapınca vitrinde kendi kiralamalarını görür, bekleyen talebini iptal edebilir |
-| Araç detay | Araç özellikleri, benzer araçlar, "Hemen Kirala" |
+| Kiralamalarım | Müşteri kendi kiralamalarını görür, detay ve işlem geçmişine bakar, rezervasyonunu iptal eder, tamamlanan kiralamayı değerlendirir |
+| Araç detay | Araç özellikleri, kiralama şartları, müşteri puanı ve yorumları, benzer araçlar, "Hemen Kirala" |
 | Giriş | Müşteri / Çalışan / Yönetici giriş türü seçimi |
-| Gösterge Paneli | İstatistik kartları, son 6 ayın ciro grafiği (AJAX), bugün teslim edilecek ve iade alınacak araçlar |
-| Kiralamalar | Listeleme, duruma göre filtreleme, Onayla / Tamamla / İptal |
-| Yeni Kiralama | **AJAX ile müsaitlik ve canlı fiyat kontrolü**, tarih çakışması engeli |
+| Gösterge Paneli | İstatistik kartları, şu an kiradaki ve geciken araçlar, son 6 ayın ciro grafiği (AJAX), teslim edilecek ve iade alınacak araçlar |
+| Kiralamalar | Listeleme, duruma göre filtreleme (Gecikmede dahil), Onayla / Teslim Et / İade Al / İptal, kiralama detay sayfası |
+| Yeni Kiralama | **AJAX ile müsaitlik ve canlı fiyat kontrolü**, tarih çakışması engeli (iadesi geciken araç da dolu sayılır) |
 | Araçlar | Fotoğraflı araç yönetimi, "Müsait / Kirada" durumu, aracın kiralama geçmişi ve kazancı |
 | Kategoriler, Markalar, Şubeler | Ekle / listele / düzenle / sil (bağlı kayıt varsa silme engellenir) |
 | Müşteriler ve Yöneticiler | TC Kimlik / Ehliyet bilgisi, rol değiştirme, pasif yapma, son yöneticiyi koruma |
@@ -75,9 +75,9 @@
 
 | Rol | Görebildiği yerler |
 |---|---|
-| Yönetici | Bütün yönetim paneli |
-| Çalışan | Gösterge paneli, kiralamalar, yeni kiralama, araç listesi |
-| Müşteri | Vitrin, kiralama talebi, Kiralamalarım |
+| Yönetici | Bütün yönetim paneli (çalışanlar, yöneticiler, rol yönetimi dahil) |
+| Çalışan | Gösterge paneli, kiralamalar (onay, teslim, iade), yeni kiralama, araçlar, müşteriler, yorumlar |
+| Müşteri | Vitrin, kiralama talebi, Kiralamalarım, kiralama detayı ve sözleşme, değerlendirme, Hesabım |
 
 ## Kurulum
 
@@ -90,7 +90,9 @@
 | Giriş türü | Kullanıcı adı / E-posta |
 |---|---|
 | Yönetici | admin |
-| Müşteri | uye, ahmet, ayse, mehmet, zeynep, emre |
-| Çalışan | hakan.arslan@drivego.com |
+| Müşteri | uye, ahmet, ayse, mehmet, zeynep, emre, can.ozdemir, elif.yildirim ... (toplam 27 müşteri) |
+| Çalışan | hakan.arslan@drivego.com (diğer çalışanlar da e-posta adresiyle giriş yapar) |
 
 Rezervasyon sorgulama denemesi: `DG100009` + `uye@drivego.com`
+
+İlk çalıştırmada siteye gerçekçi örnek veriler eklenir: son 6 aya yayılmış yaklaşık 200 kiralama, her araçta müşteri yorumları, şu an kirada olan araçlar, bugün teslim / iade edilecek araçlar ve onay bekleyen talepler.
